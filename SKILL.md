@@ -9,7 +9,7 @@ description: |
   「turn this article into a skill」，或直接丢来一份长文件要你做成可复用技能时使用。
   不要用于：总结长文、回答长文里的问题、做一次性清单——那些要的是摘要或清单，不是 skill。
 metadata:
-  version: v1.1.0
+  version: v1.2.0
 ---
 
 # Longform → Skill
@@ -377,3 +377,14 @@ node scripts/eval-skill.mjs aggregate <技能目錄>     # 匯總成 benchmark.j
 （題目太泛、斷言不可判、baseline 被餵了不該餵的上下文），先修測試再修技能。
 
 ---
+
+## 階段六：實戰復盤與進化提案（每次交付後必做）
+
+技能包自己也是餵養出來的：每轉化一本書、跑完 A/B 實測，真實失誤就該沉澱回來，讓下一本不再犯同樣的錯。
+`record` 與 `propose` 每次交付後**必須執行**；失敗特徵會沉澱成回歸題，進入 `run-benchmark.mjs` 的必測題庫：
+```bash
+node scripts/retrospect.mjs record <技能目錄> && node scripts/retrospect.mjs propose
+```
+**改核心檔案前必須問過使用者**：發現改進點就用 1～2 條列出並問「是否將以上實戰經驗沉澱升級至
+`longform-to-skill`？」，確認後才動 `SKILL.md`、`scripts/*.mjs`、`references/*.md`——先備份到
+`evolution/backups/<時間戳>/`，改完強制跑 lint 與 benchmark，失敗即回滾。規範見 `references/evolution-protocol.md`。
