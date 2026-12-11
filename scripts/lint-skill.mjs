@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+// lint-skill.mjs — 确定性检查一个 skill 目录是否合规。
+// 只用 Node 内置模块。用法: node lint-skill.mjs <skill-dir> [--json]
+// 退出码: 0 通过(可含 WARN) / 1 有 ERROR / 2 输入有问题
+import { readFileSync, existsSync, readdirSync, lstatSync } from 'node:fs';
+import { join, basename, resolve, extname } from 'node:path';
+
+const SPEC = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
+const CC_EXT = new Set(['disable-model-invocation', 'user-invocable', 'disallowed-tools', 'model', 'effort',
+  'context', 'agent', 'background', 'shell', 'paths', 'hooks', 'when_to_use', 'argument-hint']);
+const FORBIDDEN_FILES = ['README.md', 'CHANGELOG.md', 'INSTALLATION.md', 'install.sh', '.env', '.env.example', '.gitignore'];
+const FORBIDDEN_DIRS = ['evals'];
+const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const KEY_RE = /^([A-Za-z_][A-Za-z0-9_-]*):(.*)$/;
+
+const findings = [];
+const add = (level, where, msg) => findings.push({ level, where, msg });
+
+// frontmatter 是 YAML 的一个很小子集：key: value、块标量、缩进续行。
+// 这里不追求通用解析，而是精确区分「合法续行（缩进）」与「语法错（顶格且不是 key）」。
+function parseFrontmatter(lines) {
+  if (lines[0].trim() !== '---') return { err: '第 1 行不是 ---，frontmatter 必须从文件第一行开始（否则整份文件被当成正文，字段全空）' };
+  let end = -1;
+  for (let i = 1; i < lines.length; i++) if (lines[i].trim() === '---') { end = i; break; }
+  if (end === -1) return { err: 'frontmatter 没有闭合的 ---' };
+  const body = lines.slice(1, end);
+  const fields = {};
+  let currentKey = null;
+  for (let i = 0; i < body.length; i++) {
+    const line = body[i];
+    if (line.trim() === '') continue;
+    if (/^[ \t]/.test(line)) {
+      if (currentKey === null) { add('ERROR', 'frontmatter:' + (i + 2), '缩进行前面没有对应的 key: ' + line.trim().slice(0, 40)); continue; }
+      fields[currentKey] = (fields[currentKey] + ' ' + line.trim()).trim();
+      continue;
+    }
+    const m = KEY_RE.exec(line);
+    if (!m) {
+      add('ERROR', 'frontmatter:' + (i + 2), '顶格行既不是 key 也没有缩进，YAML 会解析失败 -> 技能会加载但所有字段为空（静默失效）: ' + line.slice(0, 50));
+      continue;
+    }
+    const key = m[1];
+    const rest = m[2].trim();
+    currentKey = key;
+    if (rest === '|' || rest === '>' || rest === '|-' || rest === '>-') {
+      const block = [];
+      let j = i + 1;
+      while (j < body.length && (body[j].startsWith('  ') || body[j].trim() === '')) { block.push(body[j].replace(/^ {2}/, '')); j++; }
+      fields[key] = block.join('\n').trim();
+      i = j - 1;
+      continue;
+    }
+    let value = rest;
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    fields[key] = value;
+  }
+  return { fields, endLine: end + 1 };
+}
+
+const dir = process.argv[2];
+const asJson = process.argv.includes('--json');
+if (!dir) { console.error('用法: node lint-skill.mjs <skill-dir> [--json]'); process.exit(2); }
+const root = resolve(dir);
+if (!existsSync(root) || !lstatSync(root).isDirectory()) { console.error('不是目录: ' + root); process.exit(2); }
+const skillFile = join(root, 'SKILL.md');
+if (!existsSync(skillFile)) { console.error('缺少 SKILL.md: ' + skillFile); process.exit(2); }
+
+const raw = readFileSync(skillFile, 'utf8');
+const lines = raw.split('\n');
+const fm = parseFrontmatter(lines);
+if (fm.err) add('ERROR', 'SKILL.md:1', fm.err);
+const f = fm.fields || {};
+
+const dirName = basename(root);
+if (!f.name) add('ERROR', 'frontmatter', '缺少 name');
+else {
+  if (!NAME_RE.test(f.name)) add('ERROR', 'frontmatter', 'name 不合规（只能小写字母/数字/单个连字符，不能以 - 开头结尾）: ' + f.name);
+  if (f.name.length > 64) add('ERROR', 'frontmatter', 'name 超过 64 字符: ' + f.name.length);
+  if (f.name !== dirName) add('ERROR', 'frontmatter', 'name (' + f.name + ') 与目录名 (' + dirName + ') 不一致，Agent Skills 规范要求两者相同');
+}
+if (!f.description) add('ERROR', 'frontmatter', '缺少 description（没有它模型不会自动发现这个技能）');
+else {
+  if (f.description.length > 1024) add('ERROR', 'frontmatter', 'description 超过 1024 字符: ' + f.description.length);
+  if (f.description.length < 20) add('WARN', 'frontmatter', 'description 过短，触发面可能不稳: ' + f.description.length + ' 字符');
+  if (/[<>]/.test(f.description)) add('WARN', 'frontmatter', 'description 里有尖括号，Claude Code 会显示成 &lt; &gt;，改用方括号');
+}
+for (const k of Object.keys(f)) {
+  if (!SPEC.has(k) && !CC_EXT.has(k)) add('WARN', 'frontmatter', '规范外字段 ' + k + '：Claude Code 静默忽略，上传 claude.ai/Skills API 可能硬失败');
+}
+const bodyLines = lines.length;
+if (bodyLines > 500) add('ERROR', 'SKILL.md', '正文 ' + bodyLines + ' 行，超过 500 行上限，拆到 references/');
+else if (bodyLines > 300) add('WARN', 'SKILL.md', '正文 ' + bodyLines + ' 行，超过 ~300 行目标值');
+
+const body = lines.slice(fm.endLine || 0).join('\n');
+const refs = new Set();
+for (const m of body.matchAll(/\b((?:references|scripts|plans|templates|assets)\/[A-Za-z0-9._\-\/\*]+)/g)) refs.add(m[1].replace(/[.,;:)）]+$/, ''));
+function walk(d, prefix = '') {
+  const out = [];
+  for (const e of readdirSync(d, { withFileTypes: true })) {
+    const rel = prefix ? prefix + '/' + e.name : e.name;
+    if (e.isDirectory()) out.push(...walk(join(d, e.name), rel));
+    else out.push(rel);
+  }
+  return out;
+}
+const allFiles = walk(root);
+for (const r of refs) {
+  if (r.includes('*')) {
+    const re = new RegExp('^' + r.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$');
+    if (!allFiles.some(p => re.test(p))) add('ERROR', 'SKILL.md', '通配路径没有匹配到任何文件: ' + r);
+  } else if (!existsSync(join(root, r))) {
+    add('ERROR', 'SKILL.md', '引用的路径不存在: ' + r);
+  }
+}
+for (const m of body.matchAll(/(^|[\s(])(\/[A-Za-z0-9._-]+\/[A-Za-z0-9._\/-]+)/gm)) {
+  if (!/^\/(usr|etc|tmp|var|bin)\b/.test(m[2])) add('WARN', 'SKILL.md', '正文出现绝对路径，技能内应使用相对路径（Windows 上绝对路径格式还不同）: ' + m[2].slice(0, 40));
+}
+// 死文件检测：scripts/ 与 references/ 里的文件如果 SKILL.md 从没引用过，
+// 它就是纯死重——模型永远读不到，却一直占着分发体积。
+const refSet = new Set(refs);
+const isReferenced = (rel) => [...refSet].some((r) => !r.includes('*') && (r === rel || r.startsWith(rel + '/')));
+for (const dir of ['scripts', 'references', 'assets']) {
+  const d = join(root, dir);
+  if (!existsSync(d)) continue;
+  for (const f of walk(d)) {
+    const rel = dir + '/' + f;
+    if (!isReferenced(rel)) add('WARN', rel, 'SKILL.md 没有引用这个文件，它不会被用到（死文件）');
+  }
+}
+
+// 按原文体量校验脚本配置：短文不该带检索脚本，长度声明写不出来就不查。
+const sizeM = /(?:原文体量|原文规模|source size)[^0-9]{0,12}([0-9][0-9,]*)\s*(?:字|词|words?)/i.exec(body);
+if (sizeM) {
+  const n = parseInt(sizeM[1].replace(/,/g, ''), 10);
+  const hasScripts = existsSync(join(root, 'scripts'));
+  if (hasScripts && n > 0 && n < 30000) add('WARN', 'scripts', '原文体量 ' + n + ' 字却带了 scripts/：短原文不该配检索脚本（类型 D 不配脚本）');
+}
+
+// ============================ 0 依赖合规 ============================
+// 这套技能承诺「解压即可运行」。任何第三方包、锁文件或安装指令都会破坏这个承诺，
+// 所以在这里硬拦，而不是靠约定。
+const TEXT_EXT = new Set(['.md', '.mjs', '.js', '.json', '.txt']);
+const MANIFESTS = ['package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'yarn.lock',
+  'pnpm-lock.yaml', 'requirements.txt', 'Pipfile', 'poetry.lock', 'go.mod', 'Cargo.toml'];
+
+for (const name of readdirSync(root)) {
+  if (MANIFESTS.includes(name)) add('ERROR', name, '技能包里不能有依赖清单或锁文件：这套技能承诺解压即用，不需要任何安装步骤');
+  if (name === 'node_modules' || name === 'vendor') add('ERROR', name, '技能包里不能带依赖目录');
+}
+
+const IMPORT_RE = /^\s*(?:import\s[^'"]*from\s*|import\s*|export\s[^'"]*from\s*)['"]([^'"]+)['"]/gm;
+const REQUIRE_RE = /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+for (const f of walk(root)) {
+  if (!/\.(mjs|js|cjs)$/.test(f)) continue;
+  const src = readFileSync(join(root, f), 'utf8');
+  const specs = [];
+  for (const m of src.matchAll(IMPORT_RE)) specs.push(m[1]);
+  for (const m of src.matchAll(REQUIRE_RE)) specs.push(m[1]);
+  for (const s of specs) {
+    if (s.startsWith('node:')) continue;
+    if (s.startsWith('./') || s.startsWith('../')) continue;
+    add('ERROR', f, '引入了第三方包 "' + s + '"：只允许 node: 内建模块，技能包必须解压即用');
+  }
+  for (const m of src.matchAll(/execFileSync\(\s*['"]([a-zA-Z0-9_.-]+)['"]/g)) {
+    add('WARN', f, '调用外部命令 "' + m[1] + '"：这是系统工具，不是所有平台都有（Windows 尤其），必须保证缺它时能优雅降级');
+  }
+}
+
+// 安装指令：全文匹配，但排除否定句（「不需要 npm install」是合规声明，不是安装步骤），
+// 并先剥掉代码注释，免得技能自己的说明文字被判违规。
+const INSTALL_RE = /\b(npm\s+(?:i|install|ci)\b|pnpm\s+(?:i|install|add)\b|yarn\s+add\b|pip3?\s+install\b|apt-get\s+install\b|brew\s+install\b)/i;
+const NEGATED = /(不需要|无需|禁止|不要|不得|never|not required|must not|without installing)/i;
+for (const f of walk(root)) {
+  if (!TEXT_EXT.has(extname(f))) continue;
+  let src = readFileSync(join(root, f), 'utf8');
+  if (/\.(mjs|js|cjs)$/.test(f)) src = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  for (const line of src.split('\n')) {
+    if (NEGATED.test(line)) continue;
+    const m = INSTALL_RE.exec(line);
+    if (m) add('ERROR', f, '出现了安装指令 "' + m[1].trim() + '"：这套技能承诺解压即用，不能要求使用者先装东西');
+  }
+}
+
+for (const name of readdirSync(root)) {
+  if (FORBIDDEN_FILES.includes(name)) add('WARN', name, 'MCode 规范默认不建这个文件（给人看的文档会挤占模型上下文）');
+  if (FORBIDDEN_DIRS.includes(name)) add('WARN', name, 'MCode 规范默认不建这个目录');
+}
+
+const errors = findings.filter(x => x.level === 'ERROR');
+const warns = findings.filter(x => x.level === 'WARN');
+if (asJson) {
+  console.log(JSON.stringify({ dir: root, ok: errors.length === 0, errors: errors.length, warnings: warns.length, findings }, null, 1));
+} else {
+  for (const x of findings) console.log(x.level + '  ' + x.where + '  ' + x.msg);
+  console.log('---');
+  console.log((errors.length === 0 ? 'PASS' : 'FAIL') + '  errors=' + errors.length + ' warnings=' + warns.length + '  lines=' + bodyLines + '  name=' + (f.name || '?') + '  desc=' + (f.description ? f.description.length : 0) + ' chars');
+}
+process.exit(errors.length === 0 ? 0 : 1);

@@ -1,0 +1,10 @@
+node_modules/
+evolution/backups/
+evolution/patches/
+evolution/telemetry.jsonl
+evolution/rollbacks.jsonl
+evolution/NEXT-PATCH-PROPOSAL.md
+tests/work/
+tests/results.json
+.DS_Store
+Thumbs.db

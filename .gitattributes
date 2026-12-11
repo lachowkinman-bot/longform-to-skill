@@ -1,0 +1,12 @@
+# 一律以 LF 結尾。
+# 為什麼強制：這套技能的 lint 用 /^([A-Za-z_][A-Za-z0-9_-]*):(.*)$/ 解析 SKILL.md 的
+# YAML frontmatter，而 JS 的 . 不匹配 \r —— 一旦 Windows 上以 CRLF 結尾，
+# 每個 frontmatter 行都會被判成「不是 key」，技能載入後欄位全空（靜默失效）。
+# 讓所有平台都 checkout LF，才能讓 `node scripts/lint-skill.mjs .` 在任何機器上結果一致。
+* text=auto eol=lf
+
+# 二進位與生成物不視為文字
+*.zip binary
+*.png binary
+*.jpg binary
+*.pdf binary

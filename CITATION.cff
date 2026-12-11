@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this skill, please cite it as below."
+title: "longform-to-skill"
+abstract: "把一篇长文（书/文章/论文/故事/SOP/课程讲稿/报告合集）编译成可复用 Agent Skill 的零依赖流水线，含三道确定性闸门与 A/B 双盲实测引擎。"
+type: software
+authors:
+  - name: "lachowkinman-bot"
+    website: "https://github.com/lachowkinman-bot"
+repository-code: "https://github.com/lachowkinman-bot/longform-to-skill"
+license: Apache-2.0
+version: 1.4.7
+keywords:
+  - agent-skill
+  - llm
+  - pipeline
+  - knowledge-distillation
+  - evaluation
