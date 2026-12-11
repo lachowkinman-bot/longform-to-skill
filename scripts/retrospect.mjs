@@ -329,10 +329,14 @@ function detectFailures(parts, ab, adjudicatedRoute) {
       });
     }
     if (n.tocBlocksRemoved) {
-      failures.push({
-        kind: 'toc-false-positive', count: n.tocBlocksRemoved,
-        detail: p.part + ' 移除 ' + n.tocBlocksRemoved + ' 个目录块'
-      });
+      // 正确识别并删除目录是**应有行为**，不是缺陷。
+      // 真正的缺陷是目录边界判错、把正文一起吞掉——只有触到上限才说明这件事。
+      if (n.tocOversizeWarning) {
+        failures.push({
+          kind: 'toc-oversize-warning', count: n.tocBlocksRemoved,
+          detail: p.part + ' 目录移除触顶：' + n.tocOversizeWarning
+        });
+      }
     }
   }
   return { failures, routes, distinct, totalChunks, tinyChunks, tinyRatio, vias: [...vias] };
@@ -496,7 +500,10 @@ function cmdRecord(targetDir) {
       const t = line.trim();
       if (!t) continue;
       const old = readJsonLine(t);
-      if (old && old.signature === signature) continue;
+      // 旧记录没有 signature 字段（字段是后加的），按内容重算一次签名
+      const oldSig = old && (old.signature ||
+        ((old.skill && old.skill.name) + '|' + (old.source && old.source.parts) + '|' + (old.scale && old.scale.inputWords)));
+      if (oldSig === signature) continue;
       kept.push(t);
     }
     writeFileSync(p, kept.join('\n') + (kept.length ? '\n' : ''), 'utf8');
@@ -516,6 +523,42 @@ function cmdRecord(targetDir) {
   return 0;
 }
 
+// ---------- 剖面表 ----------
+// 合成剖面 → 它能稳定复现的目标类型。
+// 合成器只会生成它会生成的那种结构：拿一个剖面去考它生成不了的类型，断言必然失败——
+// 那不是回归，是题库把自己的脖子拧了。旧实现只有两种剖面（中文顾问书 / OCR 顾问书），
+// 两种都路由到 C，于是「期望路由是 A / B / D / F」的回归题永远判不过（实测 6 条只过 2 条）。
+const PROFILE_ROUTE = {
+  'zh-advisory-multi-volume': ['C'],
+  'zh-advisory-single': ['C'],
+  'ocr-header-cluster': ['C'],
+  'guji-procedure': ['A'],
+  'guji-clause': ['B'],
+  'guji-criticism': ['F'],
+  'en-frame-narrative': ['D']
+};
+// 每种剖面的合成章数：判据要对着合成样本成立，不能拿原书的块数去卡合成样本的块数。
+const PROFILE_CHAPTERS = {
+  'zh-advisory-multi-volume': 14,
+  'zh-advisory-single': 14,
+  'ocr-header-cluster': 8,
+  'guji-procedure': 10,
+  'guji-clause': 12,
+  'guji-criticism': 12,
+  'en-frame-narrative': 8
+};
+
+// 剖面按「期望目标类型」选，不再按输入格式选。
+function profileForCase(expectedRoute) {
+  switch (expectedRoute) {
+    case 'A': return 'guji-procedure';
+    case 'B': return 'guji-clause';
+    case 'F': return 'guji-criticism';
+    case 'D': return 'en-frame-narrative';
+    default: return 'ocr-header-cluster';
+  }
+}
+
 // ---------- distill-case ----------
 function cmdDistillCase(targetDir) {
   const evo = ensureEvolution();
@@ -531,7 +574,11 @@ function cmdDistillCase(targetDir) {
 
   const triggers = det.failures.concat(extraSignals()).filter((f) => f.kind === 'route-low-confidence' || f.kind === 'route-adjudicated-differs'
     || f.kind === 'route-split-mismatch' || f.kind === 'chunk-split-anomaly' || f.kind === 'ab-assertion-fail');
-  if (!triggers.length) {
+  // 人工裁决过的路由一定要进回归题库：
+  // 裁决本身就是「这个类型必须锁住」。分类器修好之后不再有失败信号，
+  // 题目若也跟着消失，下次再改回去时就没有人盯着它了。
+  const manualAdjudication = !!adjudicatedRoute;
+  if (!triggers.length && !manualAdjudication) {
     console.log(evolutionNotice(evo));
     console.log('未检出可沉淀的失败信号（低置信度路由 / 章节切分异常 / A/B 未达标断言）—— 不产出回归样本。');
     return 0;
@@ -552,19 +599,15 @@ function cmdDistillCase(targetDir) {
   const expectedRoute = adjudicatedRoute || dominant;
   const wrongRoutes = det.routes.map((r) => r.route).filter((r) => r !== expectedRoute);
 
-  // 剖面由输入形态决定：纯文本（多半是 OCR 书稿）走页眉聚类剖面，
-  // Markdown 标题书稿走顾问/框架剖面。
-  const isPlainText = parts.some((p) => {
-    const f = p.manifest.formats;
-    const list = Array.isArray(f) ? f : [f];
-    return list.some((x) => String(x || '').toLowerCase() === 'txt');
-  });
-  const profile = (det.vias.indexOf('header-clustering') >= 0 || isPlainText) ? 'ocr-header-cluster'
-    : (parts.length > 1 ? 'zh-advisory-multi-volume' : 'zh-advisory-single');
+  // 剖面按「期望目标类型」选，不再按输入格式选。
+  // 旧规则只看「是不是纯文本」，于是所有 .txt 素材都落到中文顾问书剖面，
+  // 而那个剖面恒定路由到 C——期望 A / B / D / F 的回归题永远判不过，
+  // 题库不是变强了，是被自己的合成器限死了。
+  const profile = profileForCase(expectedRoute, det.vias, parts.length);
 
   // 合成样本的章数：回归测试跑的是「结构等价的最小复现文本」，
   // 判据必须对着合成样本成立，不能拿原书的块数去卡合成样本的块数。
-  const synthChapters = profile === 'ocr-header-cluster' ? 8 : 14;
+  const synthChapters = PROFILE_CHAPTERS[profile] || 14;
 
   const assertions = [];
   if (expectedRoute) assertions.push({ kind: 'route', expect: [expectedRoute], note: '路由必须落在裁决路由内' });
@@ -605,7 +648,7 @@ function cmdDistillCase(targetDir) {
       parts: parts.length,
       source: '实战复盘（脱敏：不含原文）'
     },
-    signals: triggers.map((f) => f.kind),
+    signals: triggers.length ? triggers.map((f) => f.kind) : ['manual-adjudication'],
     structure: {
       profile: profile,
       parts: parts.length,
@@ -629,6 +672,38 @@ function cmdDistillCase(targetDir) {
   const p = join(evo.dir, 'regression-fixtures.json');
   const store = readJson(p) || { schema: 'regression-fixtures/1', cases: [] };
   if (!Array.isArray(store.cases)) store.cases = [];
+  // 回归题库和遥测一样是「一次转化的投影」：分类逻辑改过之后要能重投影（--replace），
+  // 按「技能 | 剖面 | 分卷数」替换旧样本，不把同一份案例在两套口径下各存一份。
+  // 重投影的替换键不能带剖面：剖面是按「期望路由」推出来的，
+  // 分类器一改、剖面就跟着变——带着剖面做键，重投影会变成「再存一份」，
+  // 旧题永远留在题库里。键只认「哪本书 + 几卷」。
+  const caseSig = kase.origin.skill + '|' + kase.origin.parts;
+  if (has('--replace')) {
+    const inherited = [];
+    store.cases = store.cases.filter((c) => {
+      const sig = (c && c.origin) ? c.origin.skill + '|' + c.origin.parts : '';
+      if (sig !== caseSig) return true;
+      // 重投影时继承历史误判的禁止项：分类器修好之后，当前检测不再产生误判，
+      // 但「以前误判成 X」这件事仍然要守住——那正是回归题存在的理由。
+      for (const a of (c.assertions || [])) {
+        if (a.kind === 'route-not') {
+          for (const x of (a.expect || [])) if (inherited.indexOf(x) < 0) inherited.push(x);
+        }
+      }
+      return false;
+    });
+    if (inherited.length) {
+      const rn = kase.assertions.find((a) => a.kind === 'route-not');
+      if (rn) {
+        for (const x of inherited) if (rn.expect.indexOf(x) < 0) rn.expect.push(x);
+      } else {
+        kase.assertions.push({
+          kind: 'route-not', expect: inherited.slice(),
+          note: '历史误判类型不得复现（自旧回归样本继承）'
+        });
+      }
+    }
+  }
   store.cases.push(kase);
   store.updatedAt = nowIso();
   writeJson(p, store);
@@ -826,7 +901,7 @@ function verOlder(a, b) {
 }
 
 // ---------- apply：备份 → 写入 → 门禁 → 回滚 ----------
-const PATCHABLE = /^(SKILL\.md|scripts\/[A-Za-z0-9._-]+\.mjs|references\/[A-Za-z0-9._-]+\.md)$/;
+const PATCHABLE = /^(SKILL\.md|scripts\/[A-Za-z0-9._-]+\.mjs|references\/[A-Za-z0-9._-]+\.md|assets\/[A-Za-z0-9._-]+\.md)$/;
 
 function cmdApply() {
   const evo = ensureEvolution();
@@ -839,12 +914,14 @@ function cmdApply() {
   // 1) 路径与范围校验：只允许改核心三类文件，且必须落在 SKILL_ROOT 内
   for (const f of patch.files) {
     const rel = String(f.path || '');
-    if (!PATCHABLE.test(rel)) fail('不允许修改这个路径: ' + rel + '（只允许 SKILL.md / scripts/*.mjs / references/*.md）');
+    if (!PATCHABLE.test(rel)) fail('不允许修改这个路径: ' + rel + '（只允许 SKILL.md / scripts/*.mjs / references/*.md / assets/*.md）');
     const abs = resolve(SKILL_ROOT, rel);
     const inside = relative(SKILL_ROOT, abs);
     if (inside.startsWith('..') || isAbsolute(inside)) fail('路径越界: ' + rel);
-    if (!Array.isArray(f.edits) || !f.edits.length) fail('补丁缺少 edits[]: ' + rel);
-    for (const e of f.edits) {
+    if (typeof f.content !== 'string' && (!Array.isArray(f.edits) || !f.edits.length)) {
+      fail('补丁缺少 edits[] 或 content: ' + rel);
+    }
+    for (const e of (f.edits || [])) {
       if (typeof e.find !== 'string' || typeof e.replace !== 'string') fail('edit 必须有 find 与 replace 字符串: ' + rel);
     }
   }
@@ -869,6 +946,15 @@ function cmdApply() {
   try {
     for (const f of patch.files) {
       const abs = resolve(SKILL_ROOT, f.path);
+      // 新增文件：补丁直接给完整内容（edits[] 只适用于「改已有文件」）。
+      // 旧格式改不了新文件，于是新增脚本只能绕过进化引擎直接落盘——
+      // 绕过就绕过了备份与门禁，出事没法回滚。
+      if (typeof f.content === 'string') {
+        if (existsSync(abs)) fail('补丁要给已有文件 ' + f.path + ' 写内容，请改用 edits[]');
+        writeFileSync(abs, f.content, 'utf8');
+        applied.push(f.path);
+        continue;
+      }
       let text = existsSync(abs) ? readFileSync(abs, 'utf8') : '';
       for (const e of f.edits) {
         const hits = text.split(e.find).length - 1;

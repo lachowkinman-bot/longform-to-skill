@@ -70,9 +70,12 @@ for (const [id, s] of Object.entries(spans)) {
   spanText[id] = norm(srcLines.slice(a - 1, b).join('\n'));
 }
 
+// 跨度必须**完全落在单个 chunk 内**。
+// 旧实现只要求「与任一 chunk 有重叠」，横切两章的 span 照样通过——
+// 闸门名��检查跨度对齐，实际管不住；分块数与断言数对不上时没人会发现。
 const chunksOfSpan = (sp) => {
   if (!chunks) return [];
-  return chunks.filter((c) => sp.start <= c.endLine && sp.end >= c.startLine);
+  return chunks.filter((c) => sp.start >= c.startLine && sp.end <= c.endLine);
 };
 
 const findings = [];

@@ -27,8 +27,23 @@
 // 退出码：0 成功 / 2 输入或解析失败
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve, join, basename, extname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { inflateRawSync, inflateSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+
+// 技能包版本：从 SKILL.md 的 frontmatter 读，不写死。
+// 写死的后果：技能包升到 v1.3.0，抽取器还报 v1.1.0，
+// 进化引擎的「遥测产自旧引擎」时效提醒会对每一条遥测都误报。
+function readSkillVersion() {
+  try {
+    const p = fileURLToPath(new URL('../SKILL.md', import.meta.url));
+    const t = readFileSync(p, 'utf8');
+    const m = /version:\s*(\S+)/.exec(t.slice(0, 4000));
+    return m ? m[1] : 'unknown';
+  } catch (e) {
+    return 'unknown';
+  }
+}
 
 // ============================ CLI ============================
 const args = process.argv.slice(2);
@@ -1876,11 +1891,14 @@ function dropPageNumberLines(lines) {
 // 公版书头尾：无论有没有 --strip-gutenberg，识别到标记就剥掉
 function stripGutenbergMarkers(text) {
   const s = text.indexOf('*** START OF THE PROJECT GUTENBERG');
-  const e = text.indexOf('*** END OF THE PROJECT GUTENBERG');
   if (s >= 0) {
     const after = text.indexOf('\n', s);
     if (after >= 0) text = text.slice(after + 1);
   }
+  // END 的位置必须在 START 前缀切掉之后重算：
+  // 旧实现先算好 e 再 slice，slice 让文本整体前移，lastIndexOf('\n', e) 于是落在
+  // END 标记之后，标记与后面的授权尾巴整段留在 source.txt 里（还会多切出一个废章）。
+  const e = text.indexOf('*** END OF THE PROJECT GUTENBERG');
   if (e >= 0) {
     const before = text.lastIndexOf('\n', e);
     if (before >= 0) text = text.slice(0, before);
@@ -2013,13 +2031,59 @@ function cleanBlocks(blocks, opts) {
   let work = blocks.slice();
 
   if (!opts.keepToc) {
+    // ---- 目录移除的边界（V9）：只删目录，不许连坐正文 ----
+    // 旧实现把「标题是目录」的**整块**丢掉。PG 电子书的框架书信就跟着一起没了：
+    // Frankenstein 一次吞掉 5,614 字（11%），而噪音记录只写「移除 1 个目录块」，
+    // 事后完全看不出有正文被吃掉。现在改成：
+    //   1) 逐行判定，只删「确属目录」的那几行，遇到正文立刻停手；
+    //   2) 三个硬上限：目录最多 120 行、单次删除不超过全文 3%、正文锚点即停；
+    //   3) 删除比例写进 noise，触顶就报 toc-oversize-warning。
+    const TOC_MAX_LINES = 120;      // 目录最多 120 行
+    const TOC_MAX_LINE_CHARS = 40;  // 单行超过 40 字 = 叙事段落，不是目录条目
+    const TOC_MAX_RATIO = 0.03;     // 单次目录删除不得超过全文 3%
+    // 正文锚点：目录之后若出现这些，说明目录已经结束、后面是正文
+    const TOC_BODY_ANCHOR = /^(?:letter\s+\d+|[序前引自附原]言|引子|自序|卷[一二三四五六七八九十\d]+|第[一二三四五六七八九十\d]+[章卷篇節节]|chapter\s+\d+|part\s+[ivxlc\d]+)/i;
+    const docChars = work.reduce((s, b) => s + ((b.title || '') + (b.text || '')).length, 0);
+    const tocBudget = Math.max(200, Math.ceil(docChars * TOC_MAX_RATIO));
+    let tocChars = 0;
+    let tocLines = 0;
+    let tocOversize = false;
+    const nextMeaningful = (lines, from) => {
+      for (let k = from; k < lines.length; k++) { const t = lines[k].trim(); if (t) return t; }
+      return '';
+    };
+    // 正文開始的判据要带上下文：
+    // 目录条目本身就长得像正文锚点（目录里写「Letter 1」，正文开头也写「Letter 1」），
+    // 光看锚点词分不出两者。唯一可靠的区分是「后面几步内是不是叙事段落」——
+    // 目录后面还是条目，正文锚点后面几步内就是段落。
+    const proseWithin = (lines, from, n) => {
+      let seen = 0;
+      for (let k = from; k < lines.length; k++) {
+        const t = lines[k].trim();
+        if (!t) continue;
+        seen++;
+        if (seen > n) break;
+        if (t.length > TOC_MAX_LINE_CHARS) return true;
+      }
+      return false;
+    };
     const out = [];
     let i = 0;
     while (i < work.length) {
       let j = i;
-      while (j < work.length && work[j].title !== null && work[j].text.trim() === '') j++;
+      while (j < work.length && work[j].title !== null && work[j].text.trim() === '' && (j - i) < TOC_MAX_LINES) j++;
       if (j - i >= 3) {
+        // 连续「有标题、无正文」的块 = 目录条目；同样受行数与比例上限约束
+        const chars = work.slice(i, j).reduce((s, b) => s + (b.title || '').length, 0);
+        if (tocLines + (j - i) > TOC_MAX_LINES || tocChars + chars > tocBudget) {
+          tocOversize = true;
+          for (let k = i; k < j; k++) out.push(work[k]);   // 触顶：保留，不删
+          i = j;
+          continue;
+        }
         noise.tocBlocksRemoved += j - i;
+        tocLines += j - i;
+        tocChars += chars;
         noise.items.push({ kind: 'toc', title: work[i].title, blocks: j - i });
         i = j;
         continue;
@@ -2032,14 +2096,46 @@ function cleanBlocks(blocks, opts) {
     const TOC_TITLE = /^(目\s*录|目\s錄|索\s*引|contents|table\s+of\s+contents|toc)$/i;
     const kept = [];
     for (const b of work) {
-      if (b.title && TOC_TITLE.test(b.title.trim())) {
-        noise.tocBlocksRemoved++;
-        noise.items.push({ kind: 'toc-title', title: b.title, blocks: 1 });
-        continue;
+      if (!b.title || !TOC_TITLE.test(b.title.trim())) { kept.push(b); continue; }
+      const lines = (b.text || '').split('\n');
+      let cut = 0;
+      for (let k = 0; k < lines.length; k++) {
+        if (cut >= TOC_MAX_LINES) { tocOversize = true; break; }
+        const line = lines[k];
+        const t = line.trim();
+        const next = nextMeaningful(lines, k + 1);
+        if (t.length > TOC_MAX_LINE_CHARS) break;                      // 叙事段落
+        if (next.length > TOC_MAX_LINE_CHARS) break;                  // 下一行已是正文
+        // 正文锚点（顶格）且其后 4 行内有叙事段落 → 正文开始，停手
+        if (t && !/^\s/.test(line) && TOC_BODY_ANCHOR.test(t) && proseWithin(lines, k + 1, 4)) break;
+        if (tocChars + t.length > tocBudget) { tocOversize = true; break; }
+        cut++;
+        tocChars += t.length;
+        tocLines++;
       }
+      const rest = lines.slice(cut);
+      const restText = rest.join('\n');
+      if (!restText.trim()) {
+        noise.tocBlocksRemoved++;
+        noise.items.push({ kind: 'toc-title', title: b.title, blocks: 1, lines: cut });
+        continue;                                    // 整块确实是目录 → 丢掉
+      }
+      // 目录后面还跟着正文：只删目录部分，正文留下（标题是目录名，不能当正文章名）
+      noise.items.push({ kind: 'toc-title', title: b.title, blocks: 1, lines: cut, keptBody: true });
+      b.title = null;
+      b.text = restText;
       kept.push(b);
     }
     work = kept;
+    noise.tocLinesRemoved = tocLines;
+    noise.tocCharsRemoved = tocChars;
+    noise.tocRatio = docChars ? Math.round((tocChars / docChars) * 10000) / 10000 : 0;
+    if (tocOversize) {
+      noise.tocOversizeWarning = '目录移除触及上限（' + TOC_MAX_LINES + ' 行 / 全文 '
+        + Math.round(TOC_MAX_RATIO * 100) + '%）：已停止继续删除，超出部分按正文保留。'
+        + '请检查该文档的目录结构是否被误判。';
+      noise.items.push({ kind: 'toc-oversize-warning', lines: tocLines, chars: tocChars, ratio: noise.tocRatio });
+    }
   }
 
   // ---- 版权页清理：位置 + 强声明词双重验证（逐行，不再整块连坐） ----
@@ -2203,6 +2299,32 @@ const A_SPREAD_MIN = 3;
 const A_STEPS_STRONG = 4;
 const A_MAX_WORDS = 60000;
 
+// C 类硬判据的两个下限：隐喻与第一人称都要够。
+// 旧口径是「隐喻 + 第一人称 >= 3」（和），隐喻为 0 的书只要有 3 次「我，」就算数——
+// 《礼记》的 4 次「我」全在引书语录里，却因此被判成 C 且 confidence=high。
+const C_METAPHOR_MIN = 2;
+const C_FIRSTPERSON_MIN = 3;
+
+// 量化指标句：古籍工序书的「完成标志」不是「验收合格」，而是可核对的数。
+// 口径必须能数出来：以「每」起头 + 数字 + 度量衡单位（每亩…二十五亩 / 每石得面一百二十斤）。
+// 放宽成「数字 + 单位」会误伤：礼记有 89 处、世说新语 45 处（尺寸与匹数），天工开物才是 334 处。
+const METRIC_UNITS = '亩|畝|石|斤|兩|两|尺|寸|斗|升|匹|丈|頃|顷|斛|鍾|钟|担|合|鈞|钧|株|頭|头|枚|片|克|公斤|公尺|公升|噸|吨|%';
+const QUANT_METRIC_RE = new RegExp(
+  '(?:每|每一|凡)[^。\\n]{0,12}?[0-9０-９一二三四五六七八九十百千兩两]+(?:之)?(?:' + METRIC_UNITS + ')',
+  'g');
+
+// 古籍篇名：「曲礼上第一」「檀弓下第四」「原道第一」——篇名本身就是编号层级，
+// 但它不带「章/篇」后缀，现代正则认不出来，于是礼记 49 个篇名的 clause 全是 0。
+// 「上/下卷」更进一步：同一篇分上下 = 两层层级（曲礼上/下），是规范手册的骨架信号；
+// 平铺的篇名（世说新语 36 篇）只是一份篇章清单，不该当成规范层级。
+const GUJI_CHAPTER = /^[^\s]{1,10}(?:上|下)?第[一二三四五六七八九十百千]+$/;
+const GUJI_CHAPTER_VOL = /^[^\s]{1,10}(?:上|下)第[一二三四五六七八九十百千]+$/;
+// 两层古籍篇名（曲礼上/曲礼下）出现到这个数，才算「有层级」→ 规范手册（B）。
+// 平铺的篇名（世说新语 36 篇）只是一份篇章清单，不该当成规范层级。
+const GUJI_VOL_MIN = 4;
+// 古籍篇目到这个数 = 有序卷次（工序全书），可作为「可执行顺序结构」的证据 → A。
+const GUJI_CHAPTER_MIN = 8;
+
 const ROUTE_CLASSES = {
   A: { name: '操作方法论', hint: '可执行分步流程 + 可判定的完成标志' },
   B: { name: '规范手册', hint: '编号层级 + 规范措辞' },
@@ -2229,15 +2351,31 @@ function detectRoute(text, headings, blockAccept, inputWords) {
   const NUM_HEAD = /^(?:第\s*[一二三四五六七八九十百千\d]+\s*[条章节回卷篇部]|[一二三四五六七八九十百]+[、．.]|\d+(?:\.\d+)*\s*[、.．]?\s*\S|\b(?:Section|Part|Chapter|Article|Proposition|Definition|Axiom|Postulate|Theorem|Lemma|Corollary|Requirement|Exercise)\s+[IVXLC\d]+\b)/i;
   const clauseHeadings = (headings || []).filter((h) => NUM_HEAD.test(String(h).trim())).length;
   const clauseBody = (text.match(/^\s*\d+(?:\.\d+)+\s+\S/gm) || []).length;
+  const gujiClause = (headings || []).filter((h) => GUJI_CHAPTER.test(String(h).trim())).length;
+  const gujiVolClause = (headings || []).filter((h) => GUJI_CHAPTER_VOL.test(String(h).trim())).length;
+  // 第一人称：排除引号内的对话与引文（「」『』""''）。
+  // 魏晋人物语录、礼记引书语录里的「我」都不是叙述者的「我」，
+  // 把它们算进思辨叙��，会把制度条文集与人物品评集一起判成 C。
+  const quoteFreeText = text
+    .replace(/[「」『』][^「」『』]{0,400}[「」『』]/g, '')
+    .replace(/"[^"]{0,400}"/g, '');
   const signals = {
     normative: (text.match(/必须|应当|禁止|不得|MUST|SHALL|REQUIRED|PROHIBIT/gi) || []).length,
-    clause: clauseHeadings + clauseBody,
+    clause: clauseHeadings + clauseBody + gujiClause,
     clauseHeadings,
     clauseBody,
-    steps: (text.match(/第[一二三四五六七八九十百零]+步|步骤\s*[0-9一二三四五六七八九十]|\bStep\s*\d+|\b(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\s+Step\b|\bThought\s*#?\s*\d+|\bSection\s+[IVXLC]+\b|\bPART\s+[IVXLC]+\b/gi) || []).length,
-    acceptance: (text.match(/验收|完成标准|通过标准|合格标准|判定标准|验收条件|验收方法|验收标准|交付标准|完成条件|检查清单|核对表|核对项|\bacceptance criteria\b|\bdefinition of done\b|\bcompletion criteria\b|\bchecklist\b|\btest(?:ing)? criteria\b|\bquality standards?\b/gi) || []).length,
-    metaphor: (text.match(/就像|如同|本质上|好比|打个比方/g) || []).length,
-    firstPerson: (text.match(/我[们]?[，。、；：]/g) || []).length,
+    gujiClause,
+    gujiVolClause,
+    // 步骤标记：英文序数步骤与 PART 必须顶格才算「步骤」——
+    // 否则小说散文里的 "the first step" 也会被算成步骤，小说就不会触发范围检查警告。
+    steps: (text.match(/第[一二三四五六七八九十百零]+步|步骤\s*[0-9一二三四五六七八九十]|\bStep\s*\d+|(?m:^\s*\b(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\s+Step\b)|(?m:^\s*\bPART\s+[IVXLC]+\b)|\bThought\s*#?\s*\d+|\bSection\s+[IVXLC]+\b/gi) || []).length,
+    acceptance: (text.match(/验收|完成标准|通过标准|合格标准|判定标准|验收条件|验收方法|验收标准|交付标准|完成条件|检查清单|核对表|核对项|\bacceptance criteria\b|\bdefinition of done\b|\bcompletion criteria\b|\bchecklist\b|\btest(?:ing)? criteria\b|\bquality standards?\b/gi) || []).length
+      + (text.match(QUANT_METRIC_RE) || []).length,
+    // 隐喻：补入古典汉语的比喻词（譬如/犹如/恰如/宛如）。
+    // 现行词表只认现代汉语的比喻词，魏晋人物的「譬如」一个都数不到，
+    // C 类硬判据（隐喻 >= 2 且第一人称 >= 3）就永远落不了地。
+    metaphor: (text.match(/就像|如同|本质上|好比|打个比方|譬如|猶如|犹如|譬之|比如|恰如|宛如/g) || []).length,
+    firstPerson: (quoteFreeText.match(/我[们]?[，。、；：]/g) || []).length,
     // 人文思想 / 哲学经典：命题与论证的连接词，而不是叙事人称
     // V6 校准：中文管理/咨询类书稿大量用「因此/所以/由此」推进论证，
     // 这些通用因果词本身不能证明「这是哲学经典」——把它们拆成低权重的
@@ -2250,7 +2388,11 @@ function detectRoute(text, headings, blockAccept, inputWords) {
     // 多层级列表 / 对照结构（B/C 的结构信号）：有表、有编号层级、有并列项
     hierarchy: (text.match(/表\s*\d+\s*[-—]\s*\d+|[（(]\s*[0-9]{1,2}\s*[)）]|[①②③④⑤⑥⑦⑧⑨⑩]|(?:模块|象限|阶段|步骤|原则|模型|层次|维度|客户)\s*[一二三四五六七八九十0-9]+/g) || []).length,
     // 创作技法 / 修辞美学：技法术语密度
-    craft: (text.match(/章法|韵律|情节|意象|叙述视角|描写|修辞|伏笔|白描|叙事结构|\bplot\b|\brhythm\b|\bmetaphor\b|\bnarrat\w*|\bimagery\b|\bdiction\b|\bforeshadow\w*/gi) || []).length,
+    // 创作技法 / 修辞美学：技法术语密度。
+    // V9 补入古典文论术语：现行词表只认现代与英文技法词，
+    // 《文心雕龙》的「神思/风骨/比兴/熔裁」一个都认不出，craft=1，
+    // 于是这部书被判成 D（置信度 low）。补表后实测 craft=76，F 硬判据成立、路由翻正。
+    craft: (text.match(/章法|韻律|韵律|情节|情節|意象|敘事視角|叙述视角|描寫|描写|修辭|修辞|伏筆|伏笔|白描|敘事結構|叙事结构|神思|風骨|风骨|比興|比兴|熔裁|鎔裁|練字|练字|隱秀|隐秀|情采|文體|文体|夸飾|誇飾|聲律|声律|文采|辭采|辞采|用典|典故|煉字|炼字|裁剪|熔冶|鎔冶|構思|构思|警策|體勢|体势|事類|事类|附會|附会|比喻|緣情|缘情|言志|詠懷|咏怀|體物|体物|篇法|字法|句法|篇制|骨力|情景|文氣|文气|\bplot\b|\brhythm\b|\bmetaphor\b|\bnarrat\w*|\bimagery\b|\bdiction\b|\bforeshadow\w*/gi) || []).length,
     // 以下是评分用的补充特征
     // 命题/概念类词：哲学与思想类文本的实体信号（E）
     proposition: (text.match(/本质|目的|德性|伦理|理性|幸福|智慧|正义|形而上学|伦理学|美学|道德|自由意志|\bvirtue\b|\bethic(?:s|al)?\b|\bwisdom\b|\bhappiness\b|\bjustice\b|\bmetaphysic\w*|\bepistemolog\w*|\bontolog\w*|\bmoral(?:ity)?\b/gi) || []).length,
@@ -2333,7 +2475,7 @@ function detectRoute(text, headings, blockAccept, inputWords) {
   // 另加体量上限：34 万字的大部头拆不成「几个步骤 + 验收条件」，那种只能走 B。
   // 实测：一份 4 万字产品规范的验收条件分布在 5 个章节（成体系 -> A），
   // 而 HTTP 规范的 4 处 acceptance criteria 集中在 1 处（零星 -> B）。
-  const aDecisive = (signals.steps >= A_STEPS_MIN || signals.clause >= CLAUSE_MIN)
+  const aDecisive = (signals.steps >= A_STEPS_MIN || signals.clause >= CLAUSE_MIN || signals.gujiClause >= GUJI_CHAPTER_MIN)
     && ((signals.acceptance >= A_ACCEPT_MIN && acceptSpread >= A_SPREAD_MIN)
         || signals.steps >= A_STEPS_STRONG)
     && inputWords <= A_MAX_WORDS;
@@ -2361,7 +2503,8 @@ function detectRoute(text, headings, blockAccept, inputWords) {
   // A（可执行流程 + 验收）最具体；F（技法术语）与 E（论证连接词）是题材特征；
   // C（叙事视角）是文体特征；B（编号层级 + 规范措辞）是兜底——编号层级本身
   // 不等于规范手册，古书的章节编号也会命中它。
-  if (!decisive.length && signals.metaphor + signals.firstPerson >= 3 && signals.philosophy < 8
+  if (!decisive.length && signals.metaphor >= C_METAPHOR_MIN && signals.firstPerson >= C_FIRSTPERSON_MIN
+      && signals.philosophy < 8
       && scores.C >= scores.A && scores.C >= scores.B) { decisive.push('C'); boost('C', 90); }
   // F 创作技法 / 修辞美学：技法术语密集
   if (!decisive.length && signals.craft >= 8) { decisive.push('F'); boost('F', 90); }
@@ -2369,7 +2512,11 @@ function detectRoute(text, headings, blockAccept, inputWords) {
   // V6 校准：通用因果词（因此/所以/由此/然而）已拆出，不再参与本判据——
   // 中文管理类书稿靠因果词推进论证，用它当判据会把方法论书全判成哲学。
   if (!decisive.length && signals.philosophy >= 8 && signals.philosophy >= signals.normative) { decisive.push('E'); boost('E', 90); }
-  if (!decisive.length && signals.clause >= CLAUSE_MIN && scores.B >= scores.A && scores.B >= scores.C) { decisive.push('B'); boost('B', 90); }
+  // B 的层级证据有两条：现代编号层级（>= CLAUSE_MIN），或两层古籍篇名（曲礼上/曲礼下，>= GUJI_VOL_MIN）。
+  // 平铺的篇名（世说新语 36 篇）只是一份篇章清单，拿它当规范层级会把人物品评集判成规范手册。
+  if (!decisive.length
+      && ((signals.clauseHeadings + signals.clauseBody) >= CLAUSE_MIN || signals.gujiVolClause >= GUJI_VOL_MIN)
+      && scores.B >= scores.A && scores.B >= scores.C) { decisive.push('B'); boost('B', 90); }
   // 两种结构判据同时成立 → 真的分不出来，最高分与次高分只差 6 分，
   // 置信度自动落到 low，把裁决权交回 Agent。
   if (decisive.length > 1) {
@@ -2418,7 +2565,9 @@ function detectRoute(text, headings, blockAccept, inputWords) {
 
   // 没有流程结构（步骤/验收/编号层级全为 0）的文档，不管多大都不该当成方法论——
   // 小说、史料、访谈都属这类。体量大不等于规范手册，得先做范围检查。
-  const procedural = signals.steps + signals.acceptance + signals.clause;
+  // 流程性只看「步骤 / 验收 / 正文层级 / 古籍篇名」，不看章标题凑出来的编号：
+  // 小说用 "CHAPTER I" 当章标题就会被 clause 撑起，scopeWarning 永远不触发。
+  const procedural = signals.steps + signals.acceptance + signals.clauseBody + signals.gujiClause;
   let scopeWarning = null;
   if (procedural === 0) {
     scopeWarning = '未检出任何流程结构（步骤 / 验收条件 / 编号层级均为 0）：'
@@ -2614,7 +2763,12 @@ for (const f of files) {
   const fileWords = countWords(bodyText);
   const fileHeadings = cl.blocks.filter((b) => b.title).map((b) => b.title);
   const ACCEPT_ONE = /验收|完成标准|通过标准|合格标准|判定标准|验收条件|验收方法|验收标准|交付标准|完成条件|检查清单|核对表|核对项|\bacceptance criteria\b|\bdefinition of done\b|\bcompletion criteria\b|\bchecklist\b|\btest(?:ing)? criteria\b|\bquality standards?\b/gi;
-  const fileBlockAccept = cl.blocks.map((b) => ((b.title || '') + ' ' + (b.text || '')).match(ACCEPT_ONE)?.length || 0);
+  const fileBlockAccept = cl.blocks.map((b) => {
+    const t = (b.title || '') + ' ' + (b.text || '');
+    // 验收条件的「覆盖面」要按块统计：古籍工序书的完成标志是量化指标句，
+    // 不算进块级计数，acceptSpread 永远是 0，A 类硬判据就永远不成立。
+    return (t.match(ACCEPT_ONE) || []).length + (t.match(QUANT_METRIC_RE) || []).length;
+  });
   totalWords += fileWords;
   blockCount += cl.blocks.length;
   allText += bodyText + '\n';
@@ -2640,7 +2794,10 @@ const allBlockAccept = [];
 for (const c of chunkList) {
   for (const b of c.blocks) {
     if (b.title) allHeadings.push(b.title);
-    allBlockAccept.push(((b.title || '') + ' ' + (b.text || '')).match(/验收|完成标准|通过标准|合格标准|判定标准|验收条件|验收方法|验收标准|交付标准|完成条件|检查清单|核对表|核对项|\bacceptance criteria\b|\bdefinition of done\b|\bcompletion criteria\b|\bchecklist\b|\btest(?:ing)? criteria\b|\bquality standards?\b/gi)?.length || 0);
+    const bt = (b.title || '') + ' ' + (b.text || '');
+    // 同上：块级验收计数要把量化指标句算进去，否则 acceptSpread 恒为 0。
+    allBlockAccept.push((bt.match(/验收|完成标准|通过标准|合格标准|判定标准|验收条件|验收方法|验收标准|交付标准|完成条件|检查清单|核对表|核对项|\bacceptance criteria\b|\bdefinition of done\b|\bcompletion criteria\b|\bchecklist\b|\btest(?:ing)? criteria\b|\bquality standards?\b/gi)?.length || 0)
+      + (bt.match(QUANT_METRIC_RE)?.length || 0));
   }
 }
 const route = detectRoute(allText, allHeadings, allBlockAccept, totalWords);
@@ -2677,7 +2834,7 @@ for (const c of chunks) {
 const manifest = {
   tool: 'extract-text.mjs',
   version: 4,
-  skillVersion: 'v1.1.0',
+  skillVersion: readSkillVersion(),
   dependencies: 'none (Node.js builtins only)',
   inputs: parsed.length === 1 ? parsed[0] : { files: parsed },
   formats: [...new Set(parsed.map((p) => p.format))],

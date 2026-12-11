@@ -93,7 +93,10 @@ else if (bodyLines > 300) add('WARN', 'SKILL.md', '正文 ' + bodyLines + ' 行�
 
 const body = lines.slice(fm.endLine || 0).join('\n');
 const refs = new Set();
-for (const m of body.matchAll(/\b((?:references|scripts|plans|templates|assets)\/[A-Za-z0-9._\-\/\*]+)/g)) refs.add(m[1].replace(/[.,;:)）]+$/, ''));
+// 路径正则要认 CJK 文件名：中文模板（如 assets/模板-craft-skill.md）也是技能包的一部分。
+// 正则只认 ASCII 时，lint 会把它们当成「引用的路径不存在」，还会连带漏掉死文件检测。
+const PATH_REF_RE = /\b((?:references|scripts|plans|templates|assets)\/[A-Za-z0-9._\-\u4e00-\u9fff\u3040-\u30ff\u3000-\u303f\uff00-\uffef\/\*]+)/g;
+for (const m of body.matchAll(PATH_REF_RE)) refs.add(m[1].replace(/[.,;:)）]+$/, ''));
 function walk(d, prefix = '') {
   const out = [];
   for (const e of readdirSync(d, { withFileTypes: true })) {
@@ -136,6 +139,147 @@ if (sizeM) {
   if (hasScripts && n > 0 && n < 30000) add('WARN', 'scripts', '原文体量 ' + n + ' 字却带了 scripts/：短原文不该配检索脚本（类型 D 不配脚本）');
 }
 
+// ============================ 文档与实现一致性 ============================
+// references/distillation-strategies.md 里的权重与阈值，是 Agent 仲裁路由时**直接读**的依据。
+// 它一旦和 scripts/extract-text.mjs 的常量漂移，Agent 就会拿着过期权重做裁决——
+// 这类错 lint 原本查不出来（它不看内容），只能在这里钉住。
+// 只在「抽取器 + 判据文档」同时存在时启用，其它技能不受影响。
+function checkDocCodeConsistency(root) {
+  const codePath = join(root, 'scripts', 'extract-text.mjs');
+  const docPath = join(root, 'references', 'distillation-strategies.md');
+  if (!existsSync(codePath) || !existsSync(docPath)) return;
+  const code = readFileSync(codePath, 'utf8');
+  const doc = readFileSync(docPath, 'utf8');
+  const skillMdPath = join(root, 'SKILL.md');
+  const skillMd = existsSync(skillMdPath) ? readFileSync(skillMdPath, 'utf8') : '';
+  const WHERE = 'references/distillation-strategives.md';
+  const numOf = (src, re) => { const m = re.exec(src); return m ? Number(m[1]) : null; };
+  const constOf = (name) => numOf(code, new RegExp('const\\s+' + name + '\\s*=\\s*(\\d+)'));
+  const rowOf = (src, re) => src.split('\n').find((l) => re.test(l)) || '';
+  const cell = (row) => { const c = row.split('|'); return c.length > 2 ? c[2] : ''; };
+  const mismatch = (what, docV, codeV, where) => {
+    if (docV === null || codeV === null) {
+      add('WARN', where, what + '：没能从文档或代码里解析出数值，检查规则需与文件结构同步更新');
+      return;
+    }
+    if (docV !== codeV) {
+      add('ERROR', where, what + ' 与实现不一致：文档写 ' + docV + '，代码是 ' + codeV + '。' +
+        'Agent 仲裁路由时直接读这些数字，漂移了就会拿着过期权重做裁决');
+    }
+  };
+
+  // ---- 1) 权重表：文档 §1.5 的每一行必须与代码里的 softScores 逐项同序同值 ----
+  const softBlock = /const softScores = \{([\s\S]*?)\n  \};/.exec(code);
+  if (!softBlock) {
+    add('ERROR', WHERE, 'extract-text.mjs 里找不到 softScores——判据文档的权重表已无处对照，检查规则需同步更新');
+    return;
+  }
+  for (const t of ['A', 'B', 'C', 'D', 'E', 'F']) {
+    const seg = new RegExp('\\b' + t + ':\\s*([^\\n]*)').exec(softBlock[1]);
+    if (!seg) { add('WARN', WHERE, '代码里找不到类型 ' + t + ' 的权重定义，权重表检查跳过'); continue; }
+    const codeWeights = (seg[1].match(/(\d+)\s*\*\s*feat\.\w+/g) || []).map((s) => Number(/(\d+)/.exec(s)[1]));
+    const row = doc.split('\n').find((l) => l.trim().startsWith('| ' + t + ' '));
+    if (!row) { add('WARN', WHERE, '判据文档里找不到类型 ' + t + ' 的权重行（| ' + t + ' ...），权重检查跳过'); continue; }
+    const docWeights = (cell(row).match(/\d+/g) || []).map(Number);
+    if (docWeights.join(',') !== codeWeights.join(',')) {
+      add('ERROR', WHERE, '类型 ' + t + ' 的权重与实现不一致：文档 [' + docWeights.join(' / ') + ']，代码 [' + codeWeights.join(' / ') + ']。' +
+        'Agent 仲裁低置信度路由时直接读这张表——漂移了就会拿着过期权重做裁决');
+    }
+  }
+
+  // ---- 2) 置信度门槛：§1.5 与 SKILL.md 各有一张表，两处都要与 CONF_* 常量一致 ----
+  const confRules = [
+    { name: 'CONF_HIGH_GAP', row: 'high', from: (r) => numOf(r, /最高分\s*−\s*次高分\s*≥\s*(\d+)/) },
+    { name: 'CONF_MIN_TOP', row: 'high', from: (r) => numOf(r, /最高分\s*≥\s*(\d+)/) },
+    { name: 'CONF_MED_GAP', row: 'medium', from: (r) => numOf(r, /差距\s*≥\s*(\d+)\s*但/) },
+    { name: 'CONF_LOW_TOP', row: 'low', from: (r) => numOf(r, /最高分\s*<\s*(\d+)/) },
+    { name: 'CONF_FLOOR', row: 'low', from: (r) => numOf(r, /六类都没过\s*(\d+)\s*分线/) }
+  ];
+  const confRows = (src) => ({
+    high: rowOf(src, /^\|\s*high\s*\|/),
+    medium: rowOf(src, /^\|\s*medium\s*\|/),
+    low: rowOf(src, /^\|\s*low\s*\|/)
+  });
+  for (const rule of confRules) {
+    const v = constOf(rule.name);
+    if (v === null) { add('WARN', WHERE, '代码里找不到常量 ' + rule.name + '，置信度检查跳过'); continue; }
+    const dr = confRows(doc);
+    mismatch('判据文档 §1.5 的 ' + rule.name, rule.from(dr[rule.row] || ''), v, WHERE);
+    if (skillMd) {
+      const sr = confRows(skillMd);
+      mismatch('SKILL.md 置信度表的 ' + rule.name, rule.from(sr[rule.row] || ''), v, 'SKILL.md');
+    }
+  }
+
+  // ---- 3) §0 判据表里的具名常量 ----
+  const named = [
+    { name: 'A_STEPS_MIN', row: /\*\*A：可执行顺序结构\*\*/, re: /步骤标记\s*≥\s*(\d+)/ },
+    { name: 'CLAUSE_MIN', row: /\*\*A：可执行顺序结构\*\*/, re: /编号层级\s*≥\s*(\d+)/ },
+    { name: 'A_ACCEPT_MIN', row: /\*\*A：可判定的完成标志\*\*/, re: /验收条件\s*≥\s*(\d+)/ },
+    { name: 'A_SPREAD_MIN', row: /\*\*A：可判定的完成标志\*\*/, re: /覆盖\s*≥\s*(\d+)\s*个章节/ },
+    { name: 'A_STEPS_STRONG', row: /\*\*A：可判定的完成标志\*\*/, re: /步骤标记\s*≥\s*(\d+)/ },
+    { name: 'A_MAX_WORDS', row: /\*\*A：体量上限\*\*/, re: /≤\s*(\d+)\s*词/ },
+    { name: 'CLAUSE_MIN', row: /\*\*B：编号层级/, re: /编号层级\s*≥\s*(\d+)/ },
+    { name: 'GUJI_CHAPTER_MIN', row: /\*\*A：可执行顺序结构\*\*/, re: /古籍篇名\s*≥\s*(\d+)/ },
+    { name: 'ROUTE_B_MIN_WORDS', row: /\*\*体量兜底\*\*/, re: />\s*(\d+)\s*词/ },
+    { name: 'ROUTE_D_MAX_WORDS', row: /\*\*体量兜底\*\*/, re: /<\s*(\d+)\s*词/ }
+  ];
+  for (const n of named) {
+    const v = constOf(n.name);
+    if (v === null) { add('WARN', WHERE, '代码里找不到常量 ' + n.name + '，判据表检查跳过'); continue; }
+    mismatch('§0 判据表的 ' + n.name, numOf(rowOf(doc, n.row), n.re), v, WHERE);
+  }
+
+  // ---- 4) 写死在判据表达式里的字面量阈值（代码里没有具名常量，但文档里写死了数）----
+  const literals = [
+    { label: '框架词下限（framework）', codeRe: /signals\.framework\s*>=\s*(\d+)/, docRe: /框架词\s*≥\s*(\d+)/ },
+    { label: '多层级结构下限（hierarchy）', codeRe: /signals\.hierarchy\s*>=\s*(\d+)/, docRe: /多层级结构\s*≥\s*(\d+)/ },
+    { label: '技法术语下限（craft）', codeRe: /signals\.craft\s*>=\s*(\d+)/, docRe: /技法术语密度\*\*\s*\|\s*≥\s*(\d+)/ },
+    { label: '思辨连接词下限（philosophy）', codeRe: /signals\.philosophy\s*>=\s*(\d+)/, docRe: /思辨连接词\*\*\s*\|\s*≥\s*(\d+)/ }
+  ];
+  for (const l of literals) {
+    mismatch('§0 判据表的 ' + l.label, numOf(doc, l.docRe), numOf(code, l.codeRe), WHERE);
+  }
+
+  // ---- 4b) C 类硬判据的两个下限 ----
+  // V9 把它从「隐喻 + 第一人称 ≥ 3」拆成两个独立门槛：加法口径会把引语里的第一人称
+  // 算进去（禮記的 4 次「我」全在引书语录里），于是制度条文集被判成 C 且 confidence=high。
+  // 文档若还写加法口径，Agent 仲裁时就会照旧口径把引语当叙述者自述。
+  const cNamed = [
+    { name: 'C_METAPHOR_MIN', docRe: /隐喻\s*≥\s*(\d+)/ },
+    { name: 'C_FIRSTPERSON_MIN', docRe: /第一人称\s*≥\s*(\d+)/ }
+  ];
+  for (const n of cNamed) {
+    const v = constOf(n.name);
+    if (v === null) { add('WARN', WHERE, '代码里找不到常量 ' + n.name + '，C 类判据检查跳过'); continue; }
+    mismatch('§0 判据表的 ' + n.name, numOf(doc, n.docRe), v, WHERE);
+  }
+
+  // ---- 5) §8 速查表的判定阈值行：同一批阈值，换个表格再抄一遍 ----
+  const quick = rowOf(doc, /^\|\s*判定阈值\s*\|/);
+  if (quick) {
+    mismatch('§8 速查表的编号层级下限', numOf(quick, /编号≥(\d+)/), constOf('CLAUSE_MIN'), WHERE);
+    mismatch('§8 速查表的隐喻下限', numOf(quick, /隐喻≥(\d+)/), constOf('C_METAPHOR_MIN'), WHERE);
+    mismatch('§8 速查表的第一人称下限', numOf(quick, /第一人称≥(\d+)/), constOf('C_FIRSTPERSON_MIN'), WHERE);
+    mismatch('§8 速查表的技法术语下限', numOf(quick, /技法术语≥(\d+)/), numOf(code, /signals\.craft\s*>=\s*(\d+)/), WHERE);
+  } else {
+    add('WARN', WHERE, '找不到 §8 速查表的判定阈值行，速查表检查跳过');
+  }
+
+  // ---- 6) 特征名与文档用词要同步（措辞漂移，判 WARN）----
+  // 代码把「通用因果词」从 E 的硬判据里剥离之后，文档若还写「论证连接词≥N」，
+  // 就等于把因果词重新算进 E——数值对得上、含义却反了，最难发现。
+  if (/feat\.philosophy\b/.test(code) && /论证连接词\s*≥/.test(doc)) {
+    add('WARN', WHERE, '判据文档里还有「论证连接词≥N」的旧写法：代码里 E 的硬判据只认思辨连接词（philosophy），' +
+      '通用因果词已剥离成独立特征（causal）——数值对得上但含义反了，Agent 会把因果词重新算进 E');
+  }
+  for (const pair of [['causal', '通用因果词'], ['framework', '框架词'], ['hierarchy', '多层级结构']]) {
+    if (new RegExp('feat\\.' + pair[0] + '\\b').test(code) && doc.indexOf(pair[1]) < 0) {
+      add('WARN', WHERE, '代码里有特征 ' + pair[0] + '，但判据文档里找不到「' + pair[1] + '」——Agent 看不到这个特征的存在');
+    }
+  }
+}
+
 // ============================ 0 依赖合规 ============================
 // 这套技能承诺「解压即可运行」。任何第三方包、锁文件或安装指令都会破坏这个承诺，
 // 所以在这里硬拦，而不是靠约定。
@@ -148,9 +292,17 @@ for (const name of readdirSync(root)) {
   if (name === 'node_modules' || name === 'vendor') add('ERROR', name, '技能包里不能带依赖目录');
 }
 
+// 演进目录（遥测 / 补丁 / 备份快照）不是技能包的可分发内容。
+// 备份里存的是旧版脚本，拿它判「零依赖」会平白多出一堆告警——
+// 那是历史快照，不是这个技能包要分发的代码。
+const SKIP_SCAN = ['evolution/'];
+function walkSkill(d) {
+  return walk(d).filter((f) => !SKIP_SCAN.some((s) => f.startsWith(s)));
+}
+
 const IMPORT_RE = /^\s*(?:import\s[^'"]*from\s*|import\s*|export\s[^'"]*from\s*)['"]([^'"]+)['"]/gm;
 const REQUIRE_RE = /\brequire\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
-for (const f of walk(root)) {
+for (const f of walkSkill(root)) {
   if (!/\.(mjs|js|cjs)$/.test(f)) continue;
   const src = readFileSync(join(root, f), 'utf8');
   const specs = [];
@@ -170,7 +322,7 @@ for (const f of walk(root)) {
 // 并先剥掉代码注释，免得技能自己的说明文字被判违规。
 const INSTALL_RE = /\b(npm\s+(?:i|install|ci)\b|pnpm\s+(?:i|install|add)\b|yarn\s+add\b|pip3?\s+install\b|apt-get\s+install\b|brew\s+install\b)/i;
 const NEGATED = /(不需要|无需|禁止|不要|不得|never|not required|must not|without installing)/i;
-for (const f of walk(root)) {
+for (const f of walkSkill(root)) {
   if (!TEXT_EXT.has(extname(f))) continue;
   let src = readFileSync(join(root, f), 'utf8');
   if (/\.(mjs|js|cjs)$/.test(f)) src = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -185,6 +337,9 @@ for (const name of readdirSync(root)) {
   if (FORBIDDEN_FILES.includes(name)) add('WARN', name, 'MCode 规范默认不建这个文件（给人看的文档会挤占模型上下文）');
   if (FORBIDDEN_DIRS.includes(name)) add('WARN', name, 'MCode 规范默认不建这个目录');
 }
+
+// ============================ 文档与实现一致性 ============================
+checkDocCodeConsistency(root);
 
 const errors = findings.filter(x => x.level === 'ERROR');
 const warns = findings.filter(x => x.level === 'WARN');
