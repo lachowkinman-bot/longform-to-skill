@@ -530,6 +530,38 @@ function readMeta(text) {
   };
 }
 
+// 执行标记：每份输出的首行是 `<!-- eval: task=c1 group=with_skill ... -->`，
+// 那是执行时的记账标记，却把来源写在明处——写进盲评文件前必须剥掉。
+//
+// 设为**默认行为**（模块级函数，不是某个命令里的局部变量）：
+//   ① 任何「读输出」的路径都走 stripMeta，调用端不可能忘记剥；
+//   ② 剥的是**所有**出现处，不只是首行——重复或错位的 meta 同样会泄露来源；
+//   ③ 写盘后还有一道自检兜底，漏了就直接失败，绝不产出「看着双盲、其实不盲」的文件。
+const EVAL_META_RE = /<!--\s*eval:[^>]*-->[ \t]*\r?\n?/gi;
+function stripMeta(s) {
+  const raw = String(s == null ? '' : s);
+  const cleaned = raw.replace(EVAL_META_RE, '');
+  // 没有执行标记就原样返回：不能顺手把作者自己的前导空白吃掉。
+  if (cleaned === raw) return cleaned;
+  // 旧实现是 `^\s*<!--...-->\s*\n?`：标记前的空白、标记后的所有空白一起吃掉，
+  // 于是标记行之后那个空行也没了。新实现必须复现这个行为——
+  // 否则同一份输出重跑一次就会多出一个空行，已经发布过的盲评文本被迫改动，
+  // 拿旧评分去对新的文本就对不上了。
+  return cleaned.replace(/^\s+/, '');
+}
+
+// 来源组标记：公开盲评文件里出现它，双盲就只剩形式。
+// 判据要**能数出个数**（正则计数），不靠「看起来像不像」这种主观判断。
+const GROUP_MARKER_RE = /group\s*=\s*(with_skill|baseline)/gi;
+function findSourceMarkers(text) {
+  const s = String(text || '');
+  return {
+    meta: (s.match(/<!--\s*eval:/gi) || []).length,
+    group: (s.match(GROUP_MARKER_RE) || []).length,
+    hidden: /"hidden"\s*:/.test(s) ? 1 : 0,
+  };
+}
+
 // ============================ grade ============================
 function cmdGrade(skillDir) {
   const root = resolve(skillDir);
@@ -579,25 +611,23 @@ function cmdGrade(skillDir) {
   writeJson(join(evalsDir, 'grades.json'), grades);
 
   // 3) 双盲对：打乱顺序、隐藏来源标签
-  // 每份输出的第一行是 `<!-- eval: task=c1 group=with_skill ... -->`，
-  // 那是执行时的记账标记，却把来源写在了明处——直接复制进 blind_pairs，
-  // 所谓「无标签副本」其实一眼就能看出哪份是哪组，双盲就只剩形式了。
-  // 所以写进盲评文件前必须把这条标记剥掉。
-  const stripMeta = (s) => String(s || '').replace(/^\s*<!--\s*eval:[^>]*-->\s*\n?/i, '');
+  // 读输出一律走 stripMeta（模块级默认行为）：执行标记在**读进来**时就剥掉，
+  // 不是等到写出去才剥——这样任何新增的写出路径都不可能忘记剥。
+  // （评分仍然用带标记的原文：meta 里的 tokens / duration_ms 是记账用的，
+  //   剥掉的是来源标记，不是账目。）
+  const readOutput = (p) => (existsSync(p) ? stripMeta(readFileSync(p, 'utf8')) : '');
   const rnd = mulberry32(evals.seed || 20240101);
   const pairs = [];
   for (const task of evals.tasks) {
-    const a = existsSync(join(iter, 'with_skill', task.id + '.md'))
-      ? readFileSync(join(iter, 'with_skill', task.id + '.md'), 'utf8') : '';
-    const b = existsSync(join(iter, 'baseline', task.id + '.md'))
-      ? readFileSync(join(iter, 'baseline', task.id + '.md'), 'utf8') : '';
+    const a = readOutput(join(iter, 'with_skill', task.id + '.md'));
+    const b = readOutput(join(iter, 'baseline', task.id + '.md'));
     const flip = rnd() < 0.5;
     pairs.push({
       pair_id: task.id,
       scenario_type: task.scenario_type,
       prompt: task.prompt,
-      response_a: stripMeta(flip ? b : a),
-      response_b: stripMeta(flip ? a : b),
+      response_a: flip ? b : a,
+      response_b: flip ? a : b,
       hidden: { a: flip ? 'baseline' : 'with_skill', b: flip ? 'with_skill' : 'baseline' },
     });
   }
@@ -618,6 +648,25 @@ function cmdGrade(skillDir) {
       pair_id: p.pair_id, prompt: p.prompt, response_a: p.response_a, response_b: p.response_b,
     })),
   });
+
+  // 写盘后自检：来源标记一旦残留，双盲就只剩形式。
+  // 内部档允许保留 hidden（aggregate 靠它做 A/B 映射），但不许带执行标记；
+  // 公开档连 hidden 都不能有。
+  // 宁可让 grade 直接失败，也不要产出一份「看着双盲、其实不盲」的文件。
+  const assertNoSourceLeak = (path, allowHidden) => {
+    const txt = readFileSync(path, 'utf8');
+    const l = findSourceMarkers(txt);
+    const bad = l.meta || l.group || (!allowHidden && l.hidden);
+    if (bad) {
+      console.error('✗ ' + basename(path) + ' 残留来源标记：执行标记 ' + l.meta
+        + ' 处、group 标记 ' + l.group + ' 处、hidden 字段 ' + l.hidden + ' 处');
+      console.error('  双盲失效，拒絕產出：' + path);
+      process.exit(1);
+    }
+    return l;
+  };
+  assertNoSourceLeak(join(evalsDir, 'blind_pairs.json'), true);
+  assertNoSourceLeak(join(evalsDir, 'blind_pairs_public.json'), false);
 
   // 4) 汇总打印
   const sum = (g) => {

@@ -54,6 +54,7 @@ const BT = String.fromCharCode(96);
 const EXTRACT = join(HERE, 'extract-text.mjs');
 const LINT = join(HERE, 'lint-skill.mjs');
 const GROUND = join(HERE, 'ground-check.mjs');
+const EVAL = join(HERE, 'eval-skill.mjs');
 const SEARCH = join(ROOT, 'assets', 'zero-dep-search.mjs');
 
 /* ===================================================================== */
@@ -437,6 +438,78 @@ function checkRegressionCase(kase, manifest, profile) {
   return checks;
 }
 
+// ---- 公开盲评文件不得残留来源标记（回归断言）----
+// 这条断言守的是「双盲本身」：给比较器的那份副本一旦带上 group=with_skill|baseline，
+// 比较器一眼就知道哪份挂了技能，所谓双盲只剩形式（v1.4.4 之前就是这样）。
+// 做法：造一份带执行标记的最小夹具，跑 grade，然后查公开档。
+// 判据是**能数出个数**的：残留几处执行标记、几处 group 标记、hidden 字段在不在。
+// 同时守两条边界：剥标记不能吃掉正文；内部档必须保留 hidden（aggregate 靠它做 A/B 映射）。
+function runBlindPublicCheck() {
+  const dir = join(WORK, 'blind-public');
+  const evalsDir = join(dir, 'evals');
+  const iter = join(evalsDir, 'workspace', 'iteration-1');
+  const checks = [];
+  const push = (kind, pass, detail) => checks.push({ kind: kind, pass: pass, detail: detail });
+
+  const evals = {
+    skill: 'blind-public-fixture',
+    generated_by: 'run-benchmark.mjs',
+    schema_version: 1,
+    seed: 20261212,
+    tasks: [{
+      id: 'c1',
+      scenario_type: 'fixture',
+      prompt: '夹具题：判断这句话可不可信。',
+      assertions: [{
+        id: 'c1-a1', type: 'terminology',
+        concepts: [{ name: '原書術語', any_of: ['原書術語'] }],
+        min_hits: 1, note: '夹具断言'
+      }],
+    }],
+    triggers: [{ id: 't1', query: '夹具触发查询', should_trigger: true }],
+  };
+  mkdirSync(join(iter, 'with_skill'), { recursive: true });
+  mkdirSync(join(iter, 'baseline'), { recursive: true });
+  writeFileSync(join(evalsDir, 'evals.json'), JSON.stringify(evals, null, 2), 'utf8');
+  // 两份输出都带执行标记——正是要验证这行标记不会被带进公开档。
+  writeFileSync(join(iter, 'with_skill', 'c1.md'),
+    '<!-- eval: task=c1 group=with_skill tokens=11 duration_ms=22 -->\n'
+    + '这是 with_skill 组的回答，含原書術語。\n', 'utf8');
+  writeFileSync(join(iter, 'baseline', 'c1.md'),
+    '<!-- eval: task=c1 group=baseline tokens=33 duration_ms=44 -->\n'
+    + '这是 baseline 组的回答，不含原書術語。\n', 'utf8');
+
+  const r = sh(process.execPath, [EVAL, 'grade', dir]);
+  if (r.code !== 0) {
+    push('blind-public-grade', false, 'grade 退出码 ' + r.code + '：' + String(r.err || r.out).slice(0, 200));
+    return { ok: false, checks: checks };
+  }
+  push('blind-public-grade', true, 'grade exit 0');
+
+  const pubPath = join(evalsDir, 'blind_pairs_public.json');
+  if (!existsSync(pubPath)) {
+    push('blind-public-file', false, '没有产出 blind_pairs_public.json');
+    return { ok: false, checks: checks };
+  }
+  const pub = readFileSync(pubPath, 'utf8');
+  const metaN = (pub.match(/<!--\s*eval:/gi) || []).length;
+  const groupN = (pub.match(/group\s*=\s*(with_skill|baseline)/gi) || []).length;
+  const hiddenN = /"hidden"\s*:/.test(pub) ? 1 : 0;
+  push('blind-public-no-meta', metaN === 0, '公开档残留执行标记 ' + metaN + ' 处（期望 0）');
+  push('blind-public-no-group', groupN === 0, '公开档残留 group 标记 ' + groupN + ' 处（期望 0）');
+  push('blind-public-no-hidden', hiddenN === 0, '公开档含 hidden 字段 ' + hiddenN + ' 处（期望 0）');
+  const bodyKept = pub.indexOf('这是 with_skill 组的回答') >= 0 && pub.indexOf('这是 baseline 组的回答') >= 0;
+  push('blind-public-keeps-body', bodyKept, '剥标记不能吃掉正文');
+
+  const srcPath = join(evalsDir, 'blind_pairs.json');
+  const src = existsSync(srcPath) ? readFileSync(srcPath, 'utf8') : '';
+  const srcMeta = (src.match(/<!--\s*eval:/gi) || []).length;
+  push('blind-internal-keeps-hidden', /"hidden"\s*:/.test(src), '内部档必须保留 hidden（aggregate 靠它做 A/B 映射）');
+  push('blind-internal-no-meta', srcMeta === 0, '内部档残留执行标记 ' + srcMeta + ' 处（期望 0）');
+
+  return { ok: checks.every((c) => c.pass), checks: checks };
+}
+
 function runRegressionSuite(cases) {
   const out = [];
   for (const kase of cases) {
@@ -736,6 +809,8 @@ for (const fx of fixtures) {
 
 const regressionCases = loadRegressionCases();
 const regressionResults = runRegressionSuite(regressionCases);
+// 公开盲评文件的来源标记自检：这是「双盲是否成立」本身的回归断言。
+const blindPublicResult = runBlindPublicCheck();
 
 /* ===================================================================== */
 /* 大海捞针（Needle-in-a-Haystack）：10 万字级长文本召回测试              */
@@ -1351,6 +1426,7 @@ const summary = {
     passed: regressionResults.filter((r) => r.ok).length,
     results: regressionResults
   },
+  blindPublic: blindPublicResult,
   needle: needleResult,
   results: results
 };
@@ -1392,6 +1468,13 @@ if (!QUIET) {
     for (const c of r.checks) console.log('      ' + (c.pass ? '✓' : '✗') + ' ' + c.kind + '：' + c.detail);
   }
 
+  // ---- 公开盲评文件的来源标记自检（双盲是否成立）----
+  console.log('');
+  console.log('—— 公开盲评文件来源标记自检（双盲是否成立）——');
+  console.log('  ' + (blindPublicResult.ok ? 'PASS' : 'FAIL') + '  ' +
+    blindPublicResult.checks.filter((c) => c.pass).length + '/' + blindPublicResult.checks.length + ' 项通过');
+  for (const c of blindPublicResult.checks) console.log('      ' + (c.pass ? '✓' : '✗') + ' ' + c.kind + '：' + c.detail);
+
   // ---- 大海捞针（10 万字级长文本召回）----
   const nd = needleResult;
   console.log('');
@@ -1425,8 +1508,10 @@ if (!QUIET) {
 }
 // needle 测试：SKIP 不算失败（语料缺失等），FAIL 与夹具失败同样返回 1
 // 回归题库是必测项：历史沉淀下来的边界案例过不了，整轮就算失败。
+// 公开盲评文件的来源标记自检同样是必测项：双盲不成立，这一轮的评估结论就不可信。
 process.exit(
   results.every((r) => r.ok)
   && needleResult.status !== 'FAIL'
   && regressionResults.every((r) => r.ok)
+  && blindPublicResult.ok
   ? 0 : 1);
