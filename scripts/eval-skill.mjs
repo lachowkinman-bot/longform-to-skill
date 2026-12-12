@@ -579,6 +579,11 @@ function cmdGrade(skillDir) {
   writeJson(join(evalsDir, 'grades.json'), grades);
 
   // 3) 双盲对：打乱顺序、隐藏来源标签
+  // 每份输出的第一行是 `<!-- eval: task=c1 group=with_skill ... -->`，
+  // 那是执行时的记账标记，却把来源写在了明处——直接复制进 blind_pairs，
+  // 所谓「无标签副本」其实一眼就能看出哪份是哪组，双盲就只剩形式了。
+  // 所以写进盲评文件前必须把这条标记剥掉。
+  const stripMeta = (s) => String(s || '').replace(/^\s*<!--\s*eval:[^>]*-->\s*\n?/i, '');
   const rnd = mulberry32(evals.seed || 20240101);
   const pairs = [];
   for (const task of evals.tasks) {
@@ -591,8 +596,8 @@ function cmdGrade(skillDir) {
       pair_id: task.id,
       scenario_type: task.scenario_type,
       prompt: task.prompt,
-      response_a: flip ? b : a,
-      response_b: flip ? a : b,
+      response_a: stripMeta(flip ? b : a),
+      response_b: stripMeta(flip ? a : b),
       hidden: { a: flip ? 'baseline' : 'with_skill', b: flip ? 'with_skill' : 'baseline' },
     });
   }
