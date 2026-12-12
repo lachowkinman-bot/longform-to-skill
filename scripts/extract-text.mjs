@@ -2349,7 +2349,14 @@ function detectRoute(text, headings, blockAccept, inputWords) {
   // 英文技术文档的条款前缀不止 Section/Chapter：几何与逻辑教材还用
   // PROPOSITION / DEFINITION / AXIOM / POSTULATE / THEOREM / LEMMA / REQUIREMENT。
   const NUM_HEAD = /^(?:第\s*[一二三四五六七八九十百千\d]+\s*[条章节回卷篇部]|[一二三四五六七八九十百]+[、．.]|\d+(?:\.\d+)*\s*[、.．]?\s*\S|\b(?:Section|Part|Chapter|Article|Proposition|Definition|Axiom|Postulate|Theorem|Lemma|Corollary|Requirement|Exercise)\s+[IVXLC\d]+\b)/i;
-  const clauseHeadings = (headings || []).filter((h) => NUM_HEAD.test(String(h).trim())).length;
+  // 编号层级 vs 叙事回目：两者都长得像「第X章 / Chapter 1」，
+  // 但规范手册的层级是「I. Introductory / 1. Form the possessive...」，
+  // 小说的回目是「Chapter 1 / CHAPTER XII. / Volume I」——平坦、没有子编号。
+  // 回目不算层级，否则小说会被当成规范手册（Frankenstein 24 个回目把 B 撑到 68 分）。
+  const NARRATIVE_TITLE = /^(?:chapter|part|letter|volume|canto|act|scene|book)\s+[0-9ivxlc]+\b|^第\s*[一二三四五六七八九十百千零〇两\d]+\s*[回卷部幕折]/i;
+  const allHeadings = (headings || []).map((h) => String(h).trim());
+  const clauseHeadings = allHeadings.filter((h) => NUM_HEAD.test(h) && !NARRATIVE_TITLE.test(h)).length;
+  const narrativeChapters = allHeadings.filter((h) => NARRATIVE_TITLE.test(h)).length;
   const clauseBody = (text.match(/^\s*\d+(?:\.\d+)+\s+\S/gm) || []).length;
   const gujiClause = (headings || []).filter((h) => GUJI_CHAPTER.test(String(h).trim())).length;
   const gujiVolClause = (headings || []).filter((h) => GUJI_CHAPTER_VOL.test(String(h).trim())).length;
@@ -2360,10 +2367,14 @@ function detectRoute(text, headings, blockAccept, inputWords) {
     .replace(/[「」『』][^「」『』]{0,400}[「」『』]/g, '')
     .replace(/"[^"]{0,400}"/g, '');
   const signals = {
-    normative: (text.match(/必须|应当|禁止|不得|MUST|SHALL|REQUIRED|PROHIBIT/gi) || []).length,
+    // 英文规范关键词只认全大写：技术规范写 MUST / SHALL / REQUIRED，
+    // 小说散文里的 must / shall 是日常口语。大小写不敏感时，
+    // Frankenstein 有 176 处、Alice 有 72 处「规范措辞」，两本小说都被当成规范手册。
+    normative: (text.match(/必须|应当|禁止|不得|\bMUST\b|\bSHALL\b|\bREQUIRED\b|\bPROHIBIT\b/g) || []).length,
     clause: clauseHeadings + clauseBody + gujiClause,
     clauseHeadings,
     clauseBody,
+    narrativeChapters,
     gujiClause,
     gujiVolClause,
     // 步骤标记：英文序数步骤与 PART 必须顶格才算「步骤」——
@@ -2506,17 +2517,36 @@ function detectRoute(text, headings, blockAccept, inputWords) {
   if (!decisive.length && signals.metaphor >= C_METAPHOR_MIN && signals.firstPerson >= C_FIRSTPERSON_MIN
       && signals.philosophy < 8
       && scores.C >= scores.A && scores.C >= scores.B) { decisive.push('C'); boost('C', 90); }
+  // ---- 「无教学结构」：没有任何可执行结构、编号层级与规范措辞 ----
+  // 判据必须能数出来，四条全中才算：
+  //   ① 步骤与验收为 0 —— 没有可执行的动作；
+  //   ② 编号层级为 0（排除纯叙事回目）—— 规范手册有层级，小说只有平坦回目；
+  //   ③ 规范措辞为 0 —— 技术规范写 MUST/SHALL，小说里的 must 是日常口语。
+  // 它是「这本书在讲怎么做」的否定式证据：小说、访谈、史料、诗集都会落进来，
+  // 正好是 D（单篇/片段合集）与范围检查该接手的那一类。
+  const hierarchyCount = signals.clauseHeadings + signals.clauseBody + signals.gujiClause + signals.gujiVolClause;
+  const noInstruction = signals.steps === 0 && signals.acceptance === 0
+    && hierarchyCount === 0 && signals.normative === 0;
+  signals.noInstruction = noInstruction ? 1 : 0;
   // F 创作技法 / 修辞美学：技法术语密集
-  if (!decisive.length && signals.craft >= 8) { decisive.push('F'); boost('F', 90); }
-  // E 人文思想 / 哲学经典：**思辨**连接词要多于规范性措辞。
-  // V6 校准：通用因果词（因此/所以/由此/然而）已拆出，不再参与本判据——
-  // 中文管理类书稿靠因果词推进论证，用它当判据会把方法论书全判成哲学。
-  if (!decisive.length && signals.philosophy >= 8 && signals.philosophy >= signals.normative) { decisive.push('E'); boost('E', 90); }
+  // 排除「无教学结构」的文本：小说会顺口用到 craft 词表里的英文文学词
+  // （Frankenstein 12 处 narrat*/imagery），但它不是一本讲写法的书。
+  if (!decisive.length && signals.craft >= 8 && !noInstruction) { decisive.push('F'); boost('F', 90); }
   // B 的层级证据有两条：现代编号层级（>= CLAUSE_MIN），或两层古籍篇名（曲礼上/曲礼下，>= GUJI_VOL_MIN）。
   // 平铺的篇名（世说新语 36 篇）只是一份篇章清单，拿它当规范层级会把人物品评集判成规范手册。
+  // B 排在 E 前面：编号层级 >= 20 比「思辨连接词 >= 8」更硬——
+  // 一份有 20 多个编号章节的书（技术手册），即使通篇没有 MUST，也还是手册不是哲学散文。
   if (!decisive.length
       && ((signals.clauseHeadings + signals.clauseBody) >= CLAUSE_MIN || signals.gujiVolClause >= GUJI_VOL_MIN)
       && scores.B >= scores.A && scores.B >= scores.C) { decisive.push('B'); boost('B', 90); }
+  // E 人文思想 / 哲学经典：**思辨**连接词要多于规范性措辞。
+  // V6 校准：通用因果词（因此/所以/由此/然而）已拆出，不再参与本判据——
+  // 中文管理类书稿靠因果词推进论证，用它当判据会把方法论书全判成哲学。
+  // 排除「无教学结构」的文本：Frankenstein 的 22 处「it follows」是叙述者口吻，不是哲学论证。
+  if (!decisive.length && signals.philosophy >= 8 && signals.philosophy >= signals.normative && !noInstruction) { decisive.push('E'); boost('E', 90); }
+  // D 单篇文章：没有任何可执行结构与编号层级 —— 保守归 D。
+  // 这是「范围检查」之前的兜底路由，不代表「这本书有行动指导」。
+  if (!decisive.length && noInstruction && signals.sections >= 3) { decisive.push('D'); boost('D', 90); }
   // 两种结构判据同时成立 → 真的分不出来，最高分与次高分只差 6 分，
   // 置信度自动落到 low，把裁决权交回 Agent。
   if (decisive.length > 1) {

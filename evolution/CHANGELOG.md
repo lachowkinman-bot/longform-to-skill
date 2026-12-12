@@ -237,3 +237,66 @@
 - 依据：第一阶段通过后落盘文档与 V9 脚本：SKILL.md 精简到 200 行以内的纯状态机调度器、判据文档的阈值与实现对齐、补齐 F 类专属模板、新增脚手架与流水线两支脚本。
 - 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
 - 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004944
+
+## v1.4.1　v1.4.1：英文小说路由修复（无教学结构判据 + 叙事回目排除 + 英文规范措辞大小写敏感）
+
+- 时间：2026-12-12T01:02:31.973Z
+- 提案编号：P-2026-12-12-16
+- 改动文件：`scripts/extract-text.mjs`、`SKILL.md`、`references/distillation-strategies.md`
+- 依据：上一轮 v1.4.0 交付报告第 6 节列出的已知限制第 1 项：英文小说仍被技法词表带偏（Frankenstein→F(medium)、Alice→E(low)，期望皆为 D）。10 本公版书实测证明词频路线走不通——Frankenstein 的技法术语计数（12）与 The Elements of Style（11）几乎相同，The Art of Public Speaking 的技法术语密度（0.288/千词）反而低于 Frankenstein 的期望门槛，故「技法术语<N」不可能区分小说与技法书。改用四条能数出来的结构判据：步骤=0、验收=0、编号层级=0（排除叙事回目）、规范措辞=0 → 判 D。配合三处修正：① 英文 MUST/SHALL/REQUIRED/PROHIBIT 改为大小写敏感（Frankenstein 的 176 处 must 全是小写口语，Elements of Style 的 37 处全小写）；② 新增叙事回目正则（Chapter N / CHAPTER N. / 第X回卷部幕折 / Letter N / Volume N / Act N / Scene N），从编号层级中排除并单独记为 narrativeChapters（Frankenstein 24 处、Alice 13 处全部命中排除）；③ 硬判据顺序改为 A → B/C框架 → C → F → B → E → D（B 的编号层级≥20 比 E 的思辨词≥8 更硬），F 与 E 增加 noInstruction 排他条件，D 新增 noInstruction 兜底判据（boost 90）。改后 Frankenstein F→D、Alice E→D，其余 8 本路由与置信度不变，7 条回归题与大海捞针门禁全绿。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-010229
+
+## v1.4.1　v1.4.2：V9 流水线的英文全線失效修复（切句/量化/禁止/定义/引号/术语采集）
+
+- 时间：2026-12-12T01:20:26.131Z
+- 提案编号：P-2026-12-12-17
+- 改动文件：`SKILL.md`、`scripts/pipeline.mjs`
+- 依据：用英文商业手册《The Science of Getting Rich》（PG #59844，23,168 词）实跑 V9 流水线路径六时暴露：prepare 分出 19 章，却抽出 0 条要点、0 条量化指标、1 条关键术语——英文书的精华包恒为空。根因在 scripts/pipeline.mjs：切句标点 CLAUSE_END 只含中文「。；！？」，英文书一个句子都切不开；四类可判定信号（NUM_UNIT_RE 数字+单位、PROHIBITION_RE 禁止措辞、DEF_RE 定义式、QUOTE_RE 引号术语）全为中文正则，英文侧全部落空；术语采集的长度上限 24 又把英文长标题整体丢弃（17 个 CHAPTER 标题只剩 1 个）。本阶段只动 pipeline.mjs 的六处信号，不碰抽取器，故上一轮 10 本公版书的路由与置信度不受影响。修法：① CLAUSE_END 保留中文标点，另在 splitClauses 内补英文句号/分号/叹号/问号切句，并对 Mr./etc./e.g. 等缩写点、小数点做保护；② NUM_UNIT_RE 补英文单位表（dollars/years/months/pages…）并加 i 旗标；③ PROHIBITION_RE 补英文禁止与规范措辞（Never/Do not/Must not/Cannot/Avoid…）；④ DEF_RE 补英文定义式（is called/means/refers to…）；⑤ QUOTE_RE 补英文双引号与单引号；⑥ collectTerms 补英文专有名词片语采集（连续两个以上首字母大写的词组，句首那个词不算）与英文术语长度上限。效果：英文书 0 → 49 条要点、1 条量化指标、40 条关键术语；中文侧三本抽样（天工开物/文心龙/礼记）的精华包逐行完全相同。另一处真实缺陷本次只记录不修：抽取器把带内容标题的编号章（CHAPTER I. THE RIGHT TO BE RICH.）误判为叙事回目，导致该书路由判成 E(low) 而非 A——依 SKILL.md §1 走人工仲裁处理，抽取器改动另案评估。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-012023
+
+## v1.4.1　v1.4.3：修 lint 的中文标点尾巴清理缺陷 + 评测工作区排除扫描
+
+- 时间：2026-12-12T01:28:19.802Z
+- 提案编号：P-2026-12-12-18
+- 改动文件：`scripts/lint-skill.mjs`、`SKILL.md`
+- 依据：用《The Science of Getting Rich》跑完整 V9 流水线路径六时，lint 对新产物误报「引用的路径不存在: references/stage-0.md）。」——文件明明在。根因：lint-skill.mjs 的路径尾巴清理表只收了半角标点与一个全角右括号，没有收中文句号。于是中文句子「做法见 references/stage-0.md）。」里的路径，尾部的中文句号留在串里，existsSync 判成不存在。码点实测：尾字符为 ff09（右括号）与 3002（句号），原清理表的 +$ 要求连续匹配到串尾，因句号不在表内而整段失败。这个缺陷会让每一个中文产物的 lint 都可能误报死路径。修法一：清理表改用 \\u 转义写全（句号 3002、顿号 3001、书名号 300B/3009、括号 FF09、逗号 FF0C、分号 FF1B、冒号 FF1A、叹号 FF01、问号 FF1F、直引号与弯引号），避免编码歧义。修法二：SKIP_SCAN 增加 evals/——评测工作区（题目、两组输出、盲评记录）不是技能内容，不该参与零依赖扫描。FORBIDDEN_DIRS 里的 evals 提醒保留不动：产物分发时排除 evals/ 即可，那条 WARN 是正确的规范提醒。上阶段 P-2026-12-12-17 已让英文书的精华包从 0 条要点恢复到 49 条，两阶段合并为 v1.4.3 落盘。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-012816
+
+## v1.4.1　v1.4.4：修盲评文件的来源标签泄露 + 补齐补丁生成器的文件集合
+
+- 时间：2026-12-12T01:36:57.829Z
+- 提案编号：P-2026-12-12-19
+- 改动文件：`scripts/eval-skill.mjs`、`SKILL.md`
+- 依据：跑 5 个公版书产物的 A/B 盲评时，比较器（独立子 Agent）主动回报：blind_pairs_public.json 声称是「无标签副本」，但每份回答开头仍带着执行时写的记账标记 <!-- eval: task=c1 group=baseline|with_skill ... -->，来源写在了明处——所谓双盲其实一眼就能看出哪份是哪组，盲评只剩下形式。本次比较器声明仍按内容独立判断、未依标签调分，但这种保证无法独立验证，盲评数据因此不可信。根因在 scripts/eval-skill.mjs 的 cmdGrade：它把两份输出原文直接复制进 blind_pairs.json 与 blind_pairs_public.json，没有剥掉首行的 eval 标记（该标记是协议 1.3 节要求的执行记账，readMeta 仍需要它，所以不能删源文件）。修法：在写盲评文件前用 stripMeta 剥掉首行的 eval 注释，两个盲评文件同享这份处理；hidden 字段仍只给校验用。修完需重跑 grade 与全部盲评，因为已产出的盲评数据建立在泄露了标签的输入上。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-013654
+
+## v1.4.1　v1.4.5：lint 路徑尾巴接中文散文時的假錯誤
+
+- 时间：2026-12-12T01:44:40.763Z
+- 提案编号：P-2026-12-12-20
+- 改动文件：`scripts/lint-skill.mjs`、`SKILL.md`
+- 依据：shishuo/wenxin 兩個產物 lint FAIL（errors=3 / errors=1）但引用的檔案全部存在：路徑正則把『references/grounding.json（案例編號【cNN】對應 claim id）』整句中文都吃進路徑。改為以『擴充名 token 結束處』截斷，兼容 notes.md.old 與 v1.2/notes.md。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-014437
+
+## v1.4.1　v1.4.6：還原 4 處被寫成 U+FFFD 的中文註解
+
+- 时间：2026-12-12T02:12:32.705Z
+- 提案编号：P-2026-12-12-21
+- 改动文件：`scripts/extract-text.mjs`、`scripts/ground-check.mjs`、`scripts/eval-skill.mjs`、`SKILL.md`
+- 依据：交付包掃描發現 scripts/eval-skill.mjs、scripts/extract-text.mjs、scripts/ground-check.mjs 的中文註解裡有 10 個 U+FFFD 替換字元（位元組為 EF BF BD，屬寫入時就已損壞，非位元組層破壞）。損壞全在註解、不影響行為，但交付物不該有亂碼。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-021229
+
+## v1.4.1　v1.4.7：stripMeta 設為預設 + 公開盲評檔 group 標記回歸斷言
+
+- 时间：2026-12-12T04:37:05.556Z
+- 提案编号：P-2026-12-12-22
+- 改动文件：`scripts/run-benchmark.mjs`、`scripts/eval-skill.mjs`、`SKILL.md`
+- 依据：雙盲成立不該只是約定：(1) stripMeta 從 cmdGrade 的局部變數提升為模組層級預設——讀輸出時就剝，且剝的是所有出現處，呼叫端不可能忘；並複現舊實作的前導空白行為，確保重跑 grade 位元組級一致。(2) grade 寫盤後自檢：公開檔殘留執行標記或 group=with_skill|baseline 就直接 exit 1，拒絕產出假雙盲檔案。(3) run-benchmark.mjs 新增必測項 blind-public-no-group 等 7 項，用帶標記的最小夾具驗證公開檔乾淨、正文沒被吃掉、內部檔仍保留 hidden。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-043702
