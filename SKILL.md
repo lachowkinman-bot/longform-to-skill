@@ -9,7 +9,7 @@ description: |
   「turn this article into a skill」，或直接丢来一份长文件要你做成可复用技能时使用。
   不要用于：总结长文、回答长文里的问题、做一次性清单——那些要的是摘要或清单，不是 skill。
 metadata:
-  version: v1.4.4
+  version: v1.4.5
 ---
 
 # Longform → Skill

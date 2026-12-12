@@ -100,7 +100,20 @@ const PATH_REF_RE = /\b((?:references|scripts|plans|templates|assets)\/[A-Za-z0-
 // 于是「做法见 references/stage-0.md）。」这种中文句子里的路径，尾部的中文句号
 // 留在串里，existsSync 判成不存在——文件明明在，却报「引用的路径不存在」。
 const PATH_TAIL_RE = /[.,;:!?)\]}\u3001\u3002\u300B\u3009\uFF09\uFF0C\uFF1B\uFF1A\uFF01\uFF1F"'\u2018\u2019\u201C\u201D]+$/;
-for (const m of body.matchAll(PATH_REF_RE)) refs.add(m[1].replace(PATH_TAIL_RE, ''));
+// 路径尾巴也可能不是标点，而是「路径 + 中文散文」。
+// 「references/grounding.json（案例編號【cNN】對應 claim id）」这种写法里，
+// 正则贪心地把整句中文都吃进路径，文件明明在却报「引用的路径不存在」，
+// 还反过来把真实存在的 references/grounding.json 判成死文件。
+// 判据：路径必然以扩展名收尾，扩展名之后的东西一定不属于路径。
+// 所以在「扩展名 token 结束」处截断；token 后不能再接 . _ - 或字母数字，
+// 否则 notes.md.old / v1.2/notes.md 会被切坏。
+const PATH_EXT_RE = /\.[A-Za-z0-9]{2,10}(?![A-Za-z0-9._\-])/;
+function normalizeRefPath(raw) {
+  const m = PATH_EXT_RE.exec(raw);
+  if (m) return raw.slice(0, m.index + m[0].length);
+  return raw.replace(PATH_TAIL_RE, '');
+}
+for (const m of body.matchAll(PATH_REF_RE)) refs.add(normalizeRefPath(m[1]));
 function walk(d, prefix = '') {
   const out = [];
   for (const e of readdirSync(d, { withFileTypes: true })) {
