@@ -158,12 +158,18 @@ function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 // ============================ 文本特征 ============================
 const CJK_NUM = '〇零一二三四五六七八九十百千万亿两兩';
 const UNIT_CHARS = '個个位名人米尺寸里年歲岁月日時时刻分秒斗石升斤錢钱遍次條条款項项章篇卷頁页種類类級级等倍成天旬世代門门段步層层階阶場场組组部';
-const NUM_UNIT_RE = new RegExp('[' + CJK_NUM + '0-9０-９]{1,12}[' + UNIT_CHARS + ']');
-const PROHIBITION_RE = /(不得|不可|不[許许可該该當当能]|毋|勿|莫|無|无|禁|必須|必须|須|须|應|应|當|当|宜|凡|一律)/;
-const DEF_RE = /(者[，,]|曰|謂之|谓之|名之|稱之|称为)/;
-const QUOTE_RE = /「([^」]{2,12})」/;
-const ARTIFACT_RE = /(者|曰|為|为|作|立|稱|称|謂|谓|等|之|禮|礼|制|法|儀|仪|器|服|事|節|节|數|数|官|學|学|門|门|類|类|種|种|期|步|度|行)/;
+// 英文對照：V9 原本只認中文單位與中文信號，英文書的精華包恆為 0 條要點。
+// 這裡每一條都補上英文寫法，門檻與中文側保持一致（不是放寬，是補齊另一種語言）。
+const EN_UNIT = 'dollars?|cents?|percent|per cent|years?|months?|weeks?|days?|hours?|minutes?|seconds?|pages?|words?|letters?|people|persons?|miles?|acres?|bushels?|pounds?|ounces?|tons?|units?|cases?|steps?|times?|degrees?|questions?|items?|articles?|chapters?|parts?|places?|copies';
+const NUM_UNIT_RE = new RegExp('[' + CJK_NUM + '0-9０-９]{1,12}[' + UNIT_CHARS + ']'
+  + '|\\b\\d{1,9}(?:,\\d{3})*\\s+(?:' + EN_UNIT + ')\\b', 'i');
+const PROHIBITION_RE = /(不得|不可|不[許许可該该當当能]|毋|勿|莫|無|无|禁|必須|必须|須|须|應|应|當|当|宜|凡|一律)|\b(?:Never|Do not|Don't|Must not|Shall not|Should not|Cannot|Avoid|Required|Essential|Necessary)\b/;
+const DEF_RE = /(者[，,]|曰|謂之|谓之|名之|稱之|称为)|\b(?:is called|are called|means|refers to|defined as|consists of)\b/i;
+const QUOTE_RE = /「([^」]{2,12})」|"([^"]{2,60})"|'([^']{2,60})'/;
+const ARTIFACT_RE = /(者|曰|為|为|作|立|稱|称|謂|谓|等|之|禮|礼|制|法|儀|仪|器|服|事|節|节|數|数|官|學|学|門|门|類|类|種|种|期|步|度|行)|\b(?:principle|method|system|process|rule|plan|step|habit|discipline|process|principles|methods|systems)\b/i;
 const CLAUSE_END = '。；！？';
+// 英文句号切句时要躲开的缩写：Mr. / e.g. / etc. —— 否则一句话被切成碎片，行号回查仍在但语义已碎。
+const EN_ABBREV = new Set(['mr', 'mrs', 'ms', 'dr', 'st', 'jr', 'sr', 'prof', 'vs', 'etc', 'no', 'vol', 'ch', 'pp', 'fig', 'inc', 'ltd', 'co', 'e.g', 'i.e', 'a.m', 'p.m', 'cf', 'al', 'approx', 'dept', 'est', 'min', 'max', 'sec', 'esp']);
 
 // 古腾伯格式的版权样板行：抽取器目前没剥干净（stripGutenbergMarkers 用了改写前的行号，
 // END 标记会漏进 source.txt），精華包自己先挡掉，别让版权声明占了要點名額。
@@ -186,14 +192,22 @@ function isBoilerplate(line) {
 function splitClauses(text) {
   const out = [];
   let buf = '';
-  for (const ch of text) {
+  const flush = () => { if (buf.trim()) out.push(buf.trim()); buf = ''; };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
     buf += ch;
-    if (CLAUSE_END.includes(ch)) {
-      if (buf.trim()) out.push(buf.trim());
-      buf = '';
+    if (CLAUSE_END.includes(ch)) { flush(); continue; }
+    if (ch === ';' || ch === '!' || ch === '?') { flush(); continue; }
+    if (ch === '.') {
+      const before = buf.slice(0, -1);
+      const ab = /([A-Za-z][A-Za-z.]*)$/.exec(before);
+      if (ab && EN_ABBREV.has(ab[1].toLowerCase().replace(/\.$/, ''))) continue;  // 缩写点，不切
+      if (/\d$/.test(before) && /^\s*\d/.test(text.slice(i + 1))) continue;         // 小数点，不切
+      flush();
+      continue;
     }
   }
-  if (buf.trim()) out.push(buf.trim());
+  flush();
   return out;
 }
 
@@ -339,18 +353,31 @@ function cleanDefinitionHead(raw) {
 }
 function collectTerms(lines, chunks, max) {
   const cands = new Map();   // 术語 → { line, minCount }
-  const add = (term, line, minCount) => {
+  const add = (term, line, minCount, maxLen) => {
     const t = String(term || '').trim();
-    if (!t || t.length > 24) return;
+    if (!t || t.length > (maxLen || 24)) return;
     if (cands.has(t)) return;
     cands.set(t, { line, minCount });
   };
-  for (const c of chunks) if (c.title) add(c.title, c.startLine, 1);
+  for (const c of chunks) if (c.title) add(c.title, c.startLine, 1, 48);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (isBoilerplate(line)) continue;
     for (const m of line.matchAll(/「([^」]{2,12})」/g)) {
       if (!/[，。；！？、：]/.test(m[1])) add(m[1], i + 1, 2);
+    }
+    for (const m of line.matchAll(/"([^"]{3,48})"/g)) {
+      if (!/[，。；！？、：]/.test(m[1])) add(m[1], i + 1, 2, 48);
+    }
+    // 英文专有术语：连续两个以上首字母大写的词组（Formless Substance / the Certain Way）。
+    // 句首那个词不算——那是句子开头，不是术语。
+    for (const m of line.matchAll(/\b([A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){1,3})\b/g)) {
+      const before = line.slice(0, m.index).trimEnd();
+      const tail = before.slice(-1);
+      if (tail === '' || '.!?;:'.includes(tail)) continue;   // 句首，跳过
+      const t = m[1].trim();
+      if (t.length < 8 || t.length > 40) continue;
+      add(t, i + 1, 2, 40);
     }
     for (const cl of splitClauses(line.trim())) {
       const d = /([\u4e00-\u9fff]{1,4})者[，,]/.exec(cl);
