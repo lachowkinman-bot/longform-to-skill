@@ -1,0 +1,434 @@
+{
+  "schema": "regression-fixtures/1",
+  "cases": [
+    {
+      "id": "reg-20261211-233720-ajq1j",
+      "createdAt": "2026-12-11T23:37:20.420Z",
+      "origin": {
+        "skill": "process-consultation",
+        "parts": 3,
+        "source": "实战复盘（脱敏：不含原文）"
+      },
+      "signals": [
+        "route-split-mismatch",
+        "route-adjudicated-differs"
+      ],
+      "structure": {
+        "profile": "zh-advisory-multi-volume",
+        "parts": 3,
+        "words": 350638,
+        "cjk": 346597,
+        "cjkRatio": 0.99,
+        "chunkCount": 52,
+        "tinyChunkRatio": 0.038,
+        "titlePatterns": [
+          "第X部分",
+          "第X章",
+          "附录X"
+        ],
+        "chapterCount": 40,
+        "synthChapters": 14,
+        "chunkVia": [],
+        "expectedRoute": "C"
+      },
+      "assertions": [
+        {
+          "kind": "route",
+          "expect": [
+            "C"
+          ],
+          "note": "路由必须落在裁决路由内"
+        },
+        {
+          "kind": "route-not",
+          "expect": [
+            "E",
+            "F"
+          ],
+          "note": "历史误判类型不得复现"
+        },
+        {
+          "kind": "chapter-continuity",
+          "expect": true,
+          "note": "切分后章号必须连续无缺口（合成样本 14 章）"
+        },
+        {
+          "kind": "chunk-count-range",
+          "expect": [
+            7,
+            28
+          ],
+          "note": "切块数量应与章数量同阶（合成样本 14 章）"
+        },
+        {
+          "kind": "ab-assertion",
+          "expect": "terminology",
+          "note": "产物必须持续满足的断言类型（人工复核项）"
+        },
+        {
+          "kind": "ab-assertion",
+          "expect": "structure",
+          "note": "产物必须持续满足的断言类型（人工复核项）"
+        },
+        {
+          "kind": "ab-assertion",
+          "expect": "forbidden",
+          "note": "产物必须持续满足的断言类型（人工复核项）"
+        }
+      ],
+      "containsSourceText": false
+    },
+    {
+      "id": "reg-20261211-233720-wh9lu",
+      "createdAt": "2026-12-11T23:37:20.490Z",
+      "origin": {
+        "skill": "process-consultation",
+        "parts": 1,
+        "source": "实战复盘（脱敏：不含原文）"
+      },
+      "signals": [
+        "chunk-split-anomaly"
+      ],
+      "structure": {
+        "profile": "ocr-header-cluster",
+        "parts": 1,
+        "words": 148689,
+        "cjk": 147087,
+        "cjkRatio": 0.99,
+        "chunkCount": 13,
+        "tinyChunkRatio": 0,
+        "titlePatterns": [
+          "第X章"
+        ],
+        "chapterCount": 11,
+        "synthChapters": 8,
+        "chunkVia": [
+          "header-clustering"
+        ],
+        "expectedRoute": "C"
+      },
+      "assertions": [
+        {
+          "kind": "route",
+          "expect": [
+            "C"
+          ],
+          "note": "路由必须落在裁决路由内"
+        },
+        {
+          "kind": "chapter-continuity",
+          "expect": true,
+          "note": "切分后章号必须连续无缺口（合成样本 8 章）"
+        },
+        {
+          "kind": "chunk-count-range",
+          "expect": [
+            4,
+            16
+          ],
+          "note": "切块数量应与章数量同阶（合成样本 8 章）"
+        },
+        {
+          "kind": "chunk-via",
+          "expect": "header-clustering",
+          "note": "无 # 标记的书稿必须走页眉聚类切分"
+        },
+        {
+          "kind": "ab-assertion",
+          "expect": "terminology",
+          "note": "产物必须持续满足的断言类型（人工复核项）"
+        },
+        {
+          "kind": "ab-assertion",
+          "expect": "structure",
+          "note": "产物必须持续满足的断言类型（人工复核项）"
+        },
+        {
+          "kind": "ab-assertion",
+          "expect": "forbidden",
+          "note": "产物必须持续满足的断言类型（人工复核项）"
+        }
+      ],
+      "containsSourceText": false
+    },
+    {
+      "id": "reg-20261212-004717-6o3cg",
+      "createdAt": "2026-12-12T00:47:17.782Z",
+      "origin": {
+        "skill": "tiangong-kaishi-craft",
+        "parts": 1,
+        "source": "实战复盘（脱敏：不含原文）"
+      },
+      "signals": [
+        "manual-adjudication"
+      ],
+      "structure": {
+        "profile": "guji-procedure",
+        "parts": 1,
+        "words": 48419,
+        "cjk": 48414,
+        "cjkRatio": 1,
+        "chunkCount": 18,
+        "tinyChunkRatio": 0,
+        "titlePatterns": [],
+        "chapterCount": 0,
+        "synthChapters": 10,
+        "chunkVia": [],
+        "expectedRoute": "A"
+      },
+      "assertions": [
+        {
+          "kind": "route",
+          "expect": [
+            "A"
+          ],
+          "note": "路由必须落在裁决路由内"
+        },
+        {
+          "kind": "chapter-continuity",
+          "expect": true,
+          "note": "切分后章号必须连续无缺口（合成样本 10 章）"
+        },
+        {
+          "kind": "chunk-count-range",
+          "expect": [
+            5,
+            20
+          ],
+          "note": "切块数量应与章数量同阶（合成样本 10 章）"
+        },
+        {
+          "kind": "route-not",
+          "expect": [
+            "D"
+          ],
+          "note": "历史误判类型不得复现（自旧回归样本继承）"
+        }
+      ],
+      "containsSourceText": false
+    },
+    {
+      "id": "reg-20261212-004717-sjn5m",
+      "createdAt": "2026-12-12T00:47:17.891Z",
+      "origin": {
+        "skill": "liji-ritual-norms",
+        "parts": 1,
+        "source": "实战复盘（脱敏：不含原文）"
+      },
+      "signals": [
+        "manual-adjudication"
+      ],
+      "structure": {
+        "profile": "guji-clause",
+        "parts": 1,
+        "words": 98027,
+        "cjk": 98012,
+        "cjkRatio": 1,
+        "chunkCount": 50,
+        "tinyChunkRatio": 0.04,
+        "titlePatterns": [],
+        "chapterCount": 0,
+        "synthChapters": 12,
+        "chunkVia": [],
+        "expectedRoute": "B"
+      },
+      "assertions": [
+        {
+          "kind": "route",
+          "expect": [
+            "B"
+          ],
+          "note": "路由必须落在裁决路由内"
+        },
+        {
+          "kind": "chapter-continuity",
+          "expect": true,
+          "note": "切分后章号必须连续无缺口（合成样本 12 章）"
+        },
+        {
+          "kind": "chunk-count-range",
+          "expect": [
+            6,
+            24
+          ],
+          "note": "切块数量应与章数量同阶（合成样本 12 章）"
+        },
+        {
+          "kind": "route-not",
+          "expect": [
+            "C"
+          ],
+          "note": "历史误判类型不得复现（自旧回归样本继承）"
+        }
+      ],
+      "containsSourceText": false
+    },
+    {
+      "id": "reg-20261212-004717-eggkt",
+      "createdAt": "2026-12-12T00:47:17.955Z",
+      "origin": {
+        "skill": "shishuo-xinyu-character-reading",
+        "parts": 1,
+        "source": "实战复盘（脱敏：不含原文）"
+      },
+      "signals": [
+        "manual-adjudication"
+      ],
+      "structure": {
+        "profile": "ocr-header-cluster",
+        "parts": 1,
+        "words": 63097,
+        "cjk": 61964,
+        "cjkRatio": 0.98,
+        "chunkCount": 37,
+        "tinyChunkRatio": 0.081,
+        "titlePatterns": [],
+        "chapterCount": 0,
+        "synthChapters": 8,
+        "chunkVia": [],
+        "expectedRoute": "C"
+      },
+      "assertions": [
+        {
+          "kind": "route",
+          "expect": [
+            "C"
+          ],
+          "note": "路由必须落在裁决路由内"
+        },
+        {
+          "kind": "chapter-continuity",
+          "expect": true,
+          "note": "切分后章号必须连续无缺口（合成样本 8 章）"
+        },
+        {
+          "kind": "chunk-count-range",
+          "expect": [
+            4,
+            16
+          ],
+          "note": "切块数量应与章数量同阶（合成样本 8 章）"
+        },
+        {
+          "kind": "chunk-via",
+          "expect": "header-clustering",
+          "note": "无 # 标记的书稿必须走页眉聚类切分"
+        }
+      ],
+      "containsSourceText": false
+    },
+    {
+      "id": "reg-20261212-004718-fy4nv",
+      "createdAt": "2026-12-12T00:47:18.018Z",
+      "origin": {
+        "skill": "wenxin-diaolong-style-craft",
+        "parts": 1,
+        "source": "实战复盘（脱敏：不含原文）"
+      },
+      "signals": [
+        "manual-adjudication"
+      ],
+      "structure": {
+        "profile": "guji-criticism",
+        "parts": 1,
+        "words": 38100,
+        "cjk": 38099,
+        "cjkRatio": 1,
+        "chunkCount": 51,
+        "tinyChunkRatio": 0.02,
+        "titlePatterns": [],
+        "chapterCount": 0,
+        "synthChapters": 12,
+        "chunkVia": [],
+        "expectedRoute": "F"
+      },
+      "assertions": [
+        {
+          "kind": "route",
+          "expect": [
+            "F"
+          ],
+          "note": "路由必须落在裁决路由内"
+        },
+        {
+          "kind": "chapter-continuity",
+          "expect": true,
+          "note": "切分后章号必须连续无缺口（合成样本 12 章）"
+        },
+        {
+          "kind": "chunk-count-range",
+          "expect": [
+            6,
+            24
+          ],
+          "note": "切块数量应与章数量同阶（合成样本 12 章）"
+        },
+        {
+          "kind": "route-not",
+          "expect": [
+            "D"
+          ],
+          "note": "历史误判类型不得复现（自旧回归样本继承）"
+        }
+      ],
+      "containsSourceText": false
+    },
+    {
+      "id": "reg-20261212-004718-9ax1l",
+      "createdAt": "2026-12-12T00:47:18.084Z",
+      "origin": {
+        "skill": "frankenstein-maker-ethics",
+        "parts": 1,
+        "source": "实战复盘（脱敏：不含原文）"
+      },
+      "signals": [
+        "route-adjudicated-differs"
+      ],
+      "structure": {
+        "profile": "en-frame-narrative",
+        "parts": 1,
+        "words": 75161,
+        "cjk": 0,
+        "cjkRatio": 0,
+        "chunkCount": 25,
+        "tinyChunkRatio": 0,
+        "titlePatterns": [],
+        "chapterCount": 0,
+        "synthChapters": 8,
+        "chunkVia": [],
+        "expectedRoute": "D"
+      },
+      "assertions": [
+        {
+          "kind": "route",
+          "expect": [
+            "D"
+          ],
+          "note": "路由必须落在裁决路由内"
+        },
+        {
+          "kind": "route-not",
+          "expect": [
+            "F"
+          ],
+          "note": "历史误判类型不得复现"
+        },
+        {
+          "kind": "chapter-continuity",
+          "expect": true,
+          "note": "切分后章号必须连续无缺口（合成样本 8 章）"
+        },
+        {
+          "kind": "chunk-count-range",
+          "expect": [
+            4,
+            16
+          ],
+          "note": "切块数量应与章数量同阶（合成样本 8 章）"
+        }
+      ],
+      "containsSourceText": false
+    }
+  ],
+  "updatedAt": "2026-12-12T00:47:18.084Z"
+}

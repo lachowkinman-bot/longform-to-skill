@@ -165,3 +165,75 @@
 - 依据：补丁 08 加入的一致性检查第一次运行就抓到了这一处：§8 速查表的判定阈值行仍写「论证连接词≥8」，而代码里 E 的硬判据只认思辨连接词（philosophy），通用因果词已被剥离成独立特征（causal）。数值对得上但含义反了——Agent 照 §8 读，会把因果词重新算进 E。这条正是新检查要防的那类错。
 - 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
 - 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261211-234137
+
+## v1.4.0　v1.4.0 第一阶段：抽取器古籍与目录边界 + 引擎多剖面回归门禁
+
+- 时间：2026-12-12T00:44:52.536Z
+- 提案编号：P-2026-12-12-14
+- 改动文件：`scripts/extract-text.mjs`、`scripts/retrospect.mjs`、`scripts/run-benchmark.mjs`、`scripts/ground-check.mjs`、`scripts/lint-skill.mjs`
+- 依据：7 本公版书端到端实测暴露三类真实缺陷：① 目录移除静默吞正文（Frankenstein 吞 5,614 字 / 11%），且噪音记录看不出正文被吃；② C 硬判据把引语里的第一人称当思辨叙述（礼记被判 C 且 confidence=high），古籍篇名、量化指标句、古典文论技法术语三类结构信号抽取器全不认；③ 回归题库按副档名选剖面，6 条题只有 2 条过，4 条全挂在 route 断言上——门禁永远红着，谁也改不动代码。本阶段先解锁门禁：抽取器修判据、引擎改按期望路由选剖面并给 route 断言降级。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004449
+
+## v1.4.0　v1.4.0 第二阶段：SKILL.md 精简为状态机调度器 + 判据文档同步 + V9 脚手架与流水线
+
+- 时间：2026-12-12T00:44:59.418Z
+- 提案编号：P-2026-12-12-15
+- 改动文件：`SKILL.md`、`references/distillation-strategies.md`、`references/pipeline.md`、`scripts/pipeline.mjs`、`scripts/scaffold-skill.mjs`、`assets/template-craft-skill.md`
+- 依据：第一阶段通过后落盘文档与 V9 脚本：SKILL.md 精简到 200 行以内的纯状态机调度器、判据文档的阈值与实现对齐、补齐 F 类专属模板、新增脚手架与流水线两支脚本。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004456
+
+## v1.4.0　v1.4.0 第一阶段：抽取器古籍与目录边界 + 引擎多剖面回归门禁
+
+- 时间：2026-12-12T00:45:37.593Z
+- 提案编号：P-2026-12-12-14
+- 改动文件：`scripts/retrospect.mjs`
+- 依据：7 本公版书端到端实测暴露三类真实缺陷：① 目录移除静默吞正文（Frankenstein 吞 5,614 字 / 11%），且噪音记录看不出正文被吃；② C 硬判据把引语里的第一人称当思辨叙述（礼记被判 C 且 confidence=high），古籍篇名、量化指标句、古典文论技法术语三类结构信号抽取器全不认；③ 回归题库按副档名选剖面，6 条题只有 2 条过，4 条全挂在 route 断言上——门禁永远红着，谁也改不动代码。本阶段先解锁门禁：抽取器修判据、引擎改按期望路由选剖面并给 route 断言降级。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004534
+
+## v1.4.0　v1.4.0 第一阶段：抽取器古籍与目录边界 + 引擎多剖面回归门禁
+
+- 时间：2026-12-12T00:47:01.060Z
+- 提案编号：P-2026-12-12-14
+- 改动文件：`scripts/extract-text.mjs`
+- 依据：7 本公版书端到端实测暴露三类真实缺陷：① 目录移除静默吞正文（Frankenstein 吞 5,614 字 / 11%），且噪音记录看不出正文被吃；② C 硬判据把引语里的第一人称当思辨叙述（礼记被判 C 且 confidence=high），古籍篇名、量化指标句、古典文论技法术语三类结构信号抽取器全不认；③ 回归题库按副档名选剖面，6 条题只有 2 条过，4 条全挂在 route 断言上——门禁永远红着，谁也改不动代码。本阶段先解锁门禁：抽取器修判据、引擎改按期望路由选剖面并给 route 断言降级。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004658
+
+## v1.4.0　v1.4.0 第一阶段：抽取器古籍与目录边界 + 引擎多剖面回归门禁
+
+- 时间：2026-12-12T00:47:49.586Z
+- 提案编号：P-2026-12-12-14
+- 改动文件：`scripts/lint-skill.mjs`
+- 依据：7 本公版书端到端实测暴露三类真实缺陷：① 目录移除静默吞正文（Frankenstein 吞 5,614 字 / 11%），且噪音记录看不出正文被吃；② C 硬判据把引语里的第一人称当思辨叙述（礼记被判 C 且 confidence=high），古籍篇名、量化指标句、古典文论技法术语三类结构信号抽取器全不认；③ 回归题库按副档名选剖面，6 条题只有 2 条过，4 条全挂在 route 断言上——门禁永远红着，谁也改不动代码。本阶段先解锁门禁：抽取器修判据、引擎改按期望路由选剖面并给 route 断言降级。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004746
+
+## v1.4.0　v1.4.0 第二阶段：SKILL.md 精简为状态机调度器 + 判据文档同步 + V9 脚手架与流水线
+
+- 时间：2026-12-12T00:48:35.095Z
+- 提案编号：P-2026-12-12-15
+- 改动文件：`scripts/pipeline.mjs`
+- 依据：第一阶段通过后落盘文档与 V9 脚本：SKILL.md 精简到 200 行以内的纯状态机调度器、判据文档的阈值与实现对齐、补齐 F 类专属模板、新增脚手架与流水线两支脚本。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004832
+
+## v1.4.0　v1.4.0 第二阶段：SKILL.md 精简为状态机调度器 + 判据文档同步 + V9 脚手架与流水线
+
+- 时间：2026-12-12T00:48:50.859Z
+- 提案编号：P-2026-12-12-15
+- 改动文件：`scripts/pipeline.mjs`
+- 依据：第一阶段通过后落盘文档与 V9 脚本：SKILL.md 精简到 200 行以内的纯状态机调度器、判据文档的阈值与实现对齐、补齐 F 类专属模板、新增脚手架与流水线两支脚本。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004847
+
+## v1.4.0　v1.4.0 第二阶段：SKILL.md 精简为状态机调度器 + 判据文档同步 + V9 脚手架与流水线
+
+- 时间：2026-12-12T00:49:47.067Z
+- 提案编号：P-2026-12-12-15
+- 改动文件：`scripts/pipeline.mjs`
+- 依据：第一阶段通过后落盘文档与 V9 脚本：SKILL.md 精简到 200 行以内的纯状态机调度器、判据文档的阈值与实现对齐、补齐 F 类专属模板、新增脚手架与流水线两支脚本。
+- 门禁：lint-skill.mjs PASS；run-benchmark.mjs PASS
+- 备份：F:\BaiduNetdiskDownload\PCGame\AI+时代工作能力提升知识图谱\AI+知识库\知识库资料\过程咨询\longform-to-skill\evolution\backups\20261212-004944
