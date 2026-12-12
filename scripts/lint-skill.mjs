@@ -96,7 +96,11 @@ const refs = new Set();
 // 路径正则要认 CJK 文件名：中文模板（如 assets/模板-craft-skill.md）也是技能包的一部分。
 // 正则只认 ASCII 时，lint 会把它们当成「引用的路径不存在」，还会连带漏掉死文件检测。
 const PATH_REF_RE = /\b((?:references|scripts|plans|templates|assets)\/[A-Za-z0-9._\-\u4e00-\u9fff\u3040-\u30ff\u3000-\u303f\uff00-\uffef\/\*]+)/g;
-for (const m of body.matchAll(PATH_REF_RE)) refs.add(m[1].replace(/[.,;:)）]+$/, ''));
+// 路径尾巴要连中文标点一起清掉。原来的清理表只收了半角与一个全角右括号，
+// 于是「做法见 references/stage-0.md）。」这种中文句子里的路径，尾部的中文句号
+// 留在串里，existsSync 判成不存在——文件明明在，却报「引用的路径不存在」。
+const PATH_TAIL_RE = /[.,;:!?)\]}\u3001\u3002\u300B\u3009\uFF09\uFF0C\uFF1B\uFF1A\uFF01\uFF1F"'\u2018\u2019\u201C\u201D]+$/;
+for (const m of body.matchAll(PATH_REF_RE)) refs.add(m[1].replace(PATH_TAIL_RE, ''));
 function walk(d, prefix = '') {
   const out = [];
   for (const e of readdirSync(d, { withFileTypes: true })) {
@@ -295,7 +299,8 @@ for (const name of readdirSync(root)) {
 // 演进目录（遥测 / 补丁 / 备份快照）不是技能包的可分发内容。
 // 备份里存的是旧版脚本，拿它判「零依赖」会平白多出一堆告警——
 // 那是历史快照，不是这个技能包要分发的代码。
-const SKIP_SCAN = ['evolution/'];
+// evals/ 是评测工作区（题目、两组输出、盲评记录），同样不是技能内容。
+const SKIP_SCAN = ['evolution/', 'evals/'];
 function walkSkill(d) {
   return walk(d).filter((f) => !SKIP_SCAN.some((s) => f.startsWith(s)));
 }
