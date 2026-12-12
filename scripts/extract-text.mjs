@@ -1273,7 +1273,7 @@ const SHAPES = [
   { id: 'markdown', strict: false, max: 160, test: (t) => /^#{1,6}\s+\S/.test(t) },
   { id: 'bold', strict: false, max: 120, test: (t) => /^\*\*[^*\n]+\*\*$/.test(t) },
   { id: 'cjk', strict: false, loose: true, max: 120, test: (t) => /^第[一二三四五六七八九十百千零〇0-9]+[章节部分篇回卷]/.test(t) && !SENT_END.test(t) },
-  // 中���古籍的体例有两种，都与「第N章」相反：
+  // 中国古籍的体例有两种，都与「第N章」相反：
   //   「篇第N」——量词夹在中间，编号在末尾（勸學篇第一 / 性惡篇第二十三）
   //   「卷N」  —— 量词在前，编号在后（卷三）
   // 只认「第N章」的话，整本古籍会塌成一块。
@@ -2362,7 +2362,7 @@ function detectRoute(text, headings, blockAccept, inputWords) {
   const gujiVolClause = (headings || []).filter((h) => GUJI_CHAPTER_VOL.test(String(h).trim())).length;
   // 第一人称：排除引号内的对话与引文（「」『』""''）。
   // 魏晋人物语录、礼记引书语录里的「我」都不是叙述者的「我」，
-  // 把它们算进思辨叙��，会把制度条文集与人物品评集一起判成 C。
+  // 把它们算进思辨叙述，会把制度条文集与人物品评集一起判成 C。
   const quoteFreeText = text
     .replace(/[「」『』][^「」『』]{0,400}[「」『』]/g, '')
     .replace(/"[^"]{0,400}"/g, '');

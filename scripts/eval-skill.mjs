@@ -737,7 +737,7 @@ function cmdAggregate(skillDir) {
       if (!v) continue;
       const a = v.with_skill || 0, b = v.baseline || 0;
       if (a > b) win++; else if (a < b) loss++; else tie++;
-      // 比较器自己声明的 winner 反查回来应当一致，���一致说明 A/B 映射有偏差
+      // 比较器自己声明的 winner 反查回来应当一致，不一致说明 A/B 映射有偏差
       const h = hiddenOf.get(r.pair_id) || { a: 'a', b: 'b' };
       if (r.winner && r.winner !== 'tie') {
         const claimed = r.winner === 'A' ? h.a : h.b;
