@@ -1,0 +1,58 @@
+# Showcase 验证记录（VERIFICATION）
+
+> 生成时间：2026-12-18T19:13:58+08:00；流水线：`longform-to-skill` v1.4.7（commit `2363c7d`）；全部为确定性脚本可复跑；LLM 步骤仅用于填充与 A/B。
+
+## 1. 五个输出作品：三道确定性闸门
+
+| Skill | lint | ground-check | license-scan（逐字重合） | grounding |
+|---|---|---|---|---|
+| `literature-review-writer` | exit 0（0 error/0 warn） | exit 0（12 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 12 spans / 16 claims，**不随包分发** |
+| `ai-work-handoff` | exit 0（0 error/0 warn） | exit 0（13 spans / 18 claims，词法命中） | exit 0（0.0% ≤ 5%） | 13 spans / 18 claims，**不随包分发** |
+| `agent-skill-audit` | exit 0（0 error/0 warn） | exit 0（11 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 11 spans / 16 claims，**不随包分发** |
+| `bot-task-continuity-five-layers` | exit 0（0 error/0 warn） | exit 0（10 spans / 21 claims，词法命中） | exit 0（0.0% ≤ 5%） | 10 spans / 21 claims，**不随包分发** |
+| `agent-clean-code-gate` | exit 0（0 error/0 warn） | exit 0（10 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 10 spans / 16 claims，**不随包分发** |
+
+闸门说明：`lint-skill.mjs`（结构/frontmatter/死文件；包内无 `evals/`、无 README 等禁用文件）；`ground-check.mjs --manifest`（断言 span 完整落在单个 chunk 内，且至少一个 term 逐字出现在对应 source 行区间）；`license-scan.mjs`（产物与原文逐字重合 ≤ 5%，实测 0.0%）。
+
+## 2. 五个输出作品：A/B 实测（协议门槛见 `references/ab-eval-protocol.md`）
+
+| Skill | 断言 with > baseline | 盲评相对增益 | 胜/负/平 | 正向触发召回 | 误触发 | 门槛 |
+|---|---|---|---|---|---|---|
+| `literature-review-writer` | 70% > 40%（Δ +30 pp） | 27.4% | 3/0/2 | 100% | 0% | PASS |
+| `ai-work-handoff` | 50% > 35%（Δ +15 pp） | 22.5% | 3/1/1 | 100% | 0% | PASS |
+| `agent-skill-audit` | 60% > 25%（Δ +35 pp） | 26.1% | 4/0/1 | 100% | 0% | PASS |
+| `bot-task-continuity-five-layers` | 100% > 30%（Δ +70 pp） | 20.3% | 3/1/1 | 100% | 0% | PASS |
+| `agent-clean-code-gate` | 50% > 40%（Δ +10 pp） | 15.1% | 3/1/1 | 100% | 0% | PASS |
+
+- 隔离：每道题/每组/每条触发/每位比较器调用均为独立无状态请求；with_skill 组挂载技能全文，baseline 组只给通用助手提示、不给任何技能文本或暗示；盲评比较器仅读取无来源标签的 A/B 文本（无 hidden 映射）。
+- 比较器：`deepseek/deepseek-flash`（LLM，非人类评审）；触发查询 5 正 + 5 近似干扰；表格中「误触发」基线要求为 0%。
+- 迭代记录：`bot-task-continuity-five-layers` 首轮因输出契约缺少「先问后给」导致盲评增益仅 2.6%，随后按协议先修题面泄词、再单点改输出契约为「先问三题→位置→检查项→立刻动作」，第 4 轮达到 20.3%；其余 4 个首轮达标。
+
+## 3. 输入类型冒烟（`pipeline.mjs prepare`，0 LLM）
+
+目标：确认同一套根流水线可把「用户资料」各类长文蒸餾到「精华包 + 可填骨架」，再由填满 + 三闸门 + A/B 产出可复用工作流（本页 §1/§2 的 5 个作品为完整端到端证据）。
+
+| 类型 | 样例 | exit | 脚本路由建议 / 置信度 | 抽取 | 精华包字符 | 骨架 `SKILL.md` |
+|---|---|---|---|---|---|---|
+| book | 公版书籍 `assets/corpus/xunzi-zh.txt`（《荀子》） | 0 | C（思维洞察） / medium | 17 塊 / 42,288 詞 | 15949 | 已生成（93 行，含 TODO 骨架） |
+| article | X 长文剪藏（即 `literature-review-writer` 来源 idx305，《新手如何写好一篇文献综述？》） | 0 | A（操作方法论） / high | 15 塊 / 4,609 詞 | 8122 | 已生成（80 行，含 TODO 骨架） |
+| paper | 合成方法论文《面向长文知识蒸馏的分阶段检索增强流程》Markdown | 0 | D（单篇长文/合集） / medium | 6 塊 / 550 詞 | 3650 | 已生成（54 行，含 TODO 骨架） |
+| sop | 合成《客户数据入库与验收 SOP》Markdown | 0 | A（操作方法论） / high | 4 塊 / 337 詞 | 2836 | 已生成（68 行，含 TODO 骨架） |
+| course-transcript | 合成《课程讲稿：如何把一次长课整理成学习手册》Markdown | 0 | D（单篇长文/合集） / medium | 4 塊 / 443 詞 | 4290 | 已生成（52 行，含 TODO 骨架） |
+| report-collection | 目录批量：3 份合成运营周报 Markdown（2026-11 三周） | 0 | D（单篇长文/合集） / high | 12 塊 / 504 詞 | 3998 | 已生成（58 行，含 TODO 骨架） |
+
+- 合成样例（论文/SOP/课程讲稿/周报）为本次冒烟临时构造，未提交到仓库；书籍使用仓库内置公版语料；文章为真实 X 长文剪藏（只读输入，不随仓库分发）。
+- 格式面：`scripts/extract-text.mjs` 支持 `epub / docx / odt / pdf / html / xhtml / md / txt` 与目录批量导入（见脚本头部注释与 `references/pipeline.md`）；本次冒烟覆盖 md / txt / 目录批量三条路径。
+
+## 4. 复跑命令（本地）
+
+```bash
+# 结构与闸门（对每个 showcase/distilled-skills/<slug>/，逐字拷贝后运行）
+node scripts/lint-skill.mjs showcase/distilled-skills/<slug>
+node scripts/license-scan.mjs --original <原文工作副本> --target showcase/distilled-skills/<slug>
+node scripts/ground-check.mjs --source <source.txt> --grounding <包外 grounding.json> --manifest <manifest.json>
+# 输入类型冒烟（示例：SOP）
+node scripts/pipeline.mjs prepare <你的SOP.md> --out-dir _work --name my-sop-skill
+```
+
+> 说明：`ground-check` 需要包外的 `grounding.json` 与 `manifest.json`（本次来源文章的 grounding 保留在内部工作目录，不随 showcase 分发）。

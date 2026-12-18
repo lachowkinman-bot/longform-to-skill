@@ -1,0 +1,374 @@
+{
+  "schema": "longform-to-skill-showcase-catalog-v1",
+  "generated_at": "2026-12-18T19:13:58+08:00",
+  "upstream_version": "v1.4.7",
+  "upstream_commit": "2363c7d",
+  "outputs": [
+    {
+      "slug": "literature-review-writer",
+      "idx": "305",
+      "source": {
+        "title": "新手如何写好一篇文献综述？",
+        "author": "[[@DrRabbitAI]]",
+        "url": "https://x.com/DrRabbitAI/status/2122176777670021571",
+        "published": "2026-11-16",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "A (high)",
+      "route_ruling": "accept A",
+      "triage_type": "methodology",
+      "reuse_value": 5,
+      "one_liner": "把文献综述拆成收集、整理证据表、批判性评价、发现研究机会、观点链写作五步，并附检查表。",
+      "package_dir": "distilled-skills/literature-review-writer",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 70,
+        "baseline_pass_rate": 40,
+        "pass_rate_delta": 30,
+        "blind_relative_gain": 27.4,
+        "win_loss_tie": [
+          3,
+          0,
+          2
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-18T19:13:58+08:00"
+    },
+    {
+      "slug": "ai-work-handoff",
+      "idx": "331",
+      "source": {
+        "title": "怎样把一项工作真正交给AI",
+        "author": "[[@Chchenhao0129]]",
+        "url": "https://x.com/Chchenhao0129/status/2123217337285505216",
+        "published": "2026-11-19",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (low; D60/C57.5/A12.1)",
+      "route_ruling": "override to A",
+      "triage_type": "methodology",
+      "reuse_value": 5,
+      "one_liner": "把一项工作真正交给 AI 的交接方法论：目标、记录、续做、复盘、权限渐进",
+      "package_dir": "distilled-skills/ai-work-handoff",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 13,
+        "claims": 18,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 50,
+        "baseline_pass_rate": 35,
+        "pass_rate_delta": 15,
+        "blind_relative_gain": 22.5,
+        "win_loss_tie": [
+          3,
+          1,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-18T19:13:58+08:00"
+    },
+    {
+      "slug": "agent-skill-audit",
+      "idx": "575",
+      "source": {
+        "title": "实测 30+ 开源 Agent Skills，从夯到拉给你排个明明白白（附 4 维打分公式与排坑指南）",
+        "author": "[[@Tynric_carter]]",
+        "url": "https://x.com/Tynric_carter/status/2130506998601097596",
+        "published": "2026-12-09",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "D",
+      "route_vendor": "B (low; B61.3/D60/A55.2)",
+      "route_ruling": "override to D",
+      "triage_type": "list",
+      "reuse_value": 4,
+      "one_liner": "实测30+开源Agent Skills，给出四维打分公式、五档战力榜与体检排坑清单",
+      "package_dir": "distilled-skills/agent-skill-audit",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 11,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 60,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 35,
+        "blind_relative_gain": 26.1,
+        "win_loss_tie": [
+          4,
+          0,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-18T19:13:58+08:00"
+    },
+    {
+      "slug": "bot-task-continuity-five-layers",
+      "idx": "108",
+      "source": {
+        "title": "跨对话总断片、长任务总断线？我用五层文件兜住 Grok Bot 的任务衔接",
+        "author": "[[@tanglele0318]]",
+        "url": "https://x.com/tanglele0318/status/2118594074651324510",
+        "published": "2026-11-06",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "D",
+      "route_vendor": "D (medium; D42/B22.6)",
+      "route_ruling": "accept D",
+      "triage_type": "methodology",
+      "reuse_value": 4,
+      "one_liner": "用五层文件把规矩分工进度交接从对话剥离，加wake-on-done解决长任务断点接力",
+      "package_dir": "distilled-skills/bot-task-continuity-five-layers",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 21,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 30,
+        "pass_rate_delta": 70,
+        "blind_relative_gain": 20.3,
+        "win_loss_tie": [
+          3,
+          1,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-18T19:13:58+08:00"
+    },
+    {
+      "slug": "agent-clean-code-gate",
+      "idx": "159",
+      "source": {
+        "title": "人人都能写出好代码：拆解并实测 Uncle Bob 为 AI Agent 写的《代码整洁之道》ub-mode",
+        "author": "[[@longhaiqwe123]]",
+        "url": "https://x.com/longhaiqwe123/status/2115286893663498696",
+        "published": "2026-10-28",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (low; D60/B46.7/E42.5)",
+      "route_ruling": "override to A",
+      "triage_type": "code",
+      "reuse_value": 5,
+      "one_liner": "拆解 Uncle Bob 的 ub-mode：先可用、再好、再实践三阶段，配 CRAP、重复度、变异测试三道量化门禁。",
+      "package_dir": "distilled-skills/agent-clean-code-gate",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 50,
+        "baseline_pass_rate": 40,
+        "pass_rate_delta": 10,
+        "blind_relative_gain": 15.1,
+        "win_loss_tie": [
+          3,
+          1,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-18T19:13:58+08:00"
+    }
+  ],
+  "supported_source_types": [
+    "书籍 (books)",
+    "文章 (articles)",
+    "论文 (papers)",
+    "SOP",
+    "课程讲稿 (course transcripts)",
+    "报告合集 (report collections)",
+    "故事/其他长文 (stories / other longform)"
+  ],
+  "supported_formats": [
+    "epub",
+    "docx",
+    "odt",
+    "pdf",
+    "html",
+    "xhtml",
+    "md",
+    "txt",
+    "directory batch"
+  ],
+  "input_type_smoke": [
+    {
+      "type": "book",
+      "exit": 0,
+      "route": "C（思维洞察）",
+      "confidence": "medium",
+      "extract": "17 塊 / 42,288 詞",
+      "pack_chars": 15949,
+      "scaffold_skill_md": true
+    },
+    {
+      "type": "article",
+      "exit": 0,
+      "route": "A（操作方法论）",
+      "confidence": "high",
+      "extract": "15 塊 / 4,609 詞",
+      "pack_chars": 8122,
+      "scaffold_skill_md": true
+    },
+    {
+      "type": "paper",
+      "exit": 0,
+      "route": "D（单篇长文/合集）",
+      "confidence": "medium",
+      "extract": "6 塊 / 550 詞",
+      "pack_chars": 3650,
+      "scaffold_skill_md": true
+    },
+    {
+      "type": "sop",
+      "exit": 0,
+      "route": "A（操作方法论）",
+      "confidence": "high",
+      "extract": "4 塊 / 337 詞",
+      "pack_chars": 2836,
+      "scaffold_skill_md": true
+    },
+    {
+      "type": "course-transcript",
+      "exit": 0,
+      "route": "D（单篇长文/合集）",
+      "confidence": "medium",
+      "extract": "4 塊 / 443 詞",
+      "pack_chars": 4290,
+      "scaffold_skill_md": true
+    },
+    {
+      "type": "report-collection",
+      "exit": 0,
+      "route": "D（单篇长文/合集）",
+      "confidence": "high",
+      "extract": "12 塊 / 504 詞",
+      "pack_chars": 3998,
+      "scaffold_skill_md": true
+    }
+  ],
+  "verification": {
+    "outputs_all_gates_exit0": true,
+    "outputs_all_ab_pass": true,
+    "input_type_smoke_all_exit0": true
+  }
+}

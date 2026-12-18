@@ -10,6 +10,16 @@
 - 自帶進化引擎：`scripts/retrospect.mjs` 把實戰失誤沉澱成回歸題，
   讓下一本書不再犯同樣的錯。
 
+## 輸出作品展示（Showcase）
+
+[`showcase/`](showcase/) 收錄以本流水線 v1.4.7 端到端實測產出的 **5 個可複用 Agent Skill**（蒸餾自 X 長文；全部通過 `lint` / `ground-check` / `license-scan` 三閘門與 A/B 雙盲實測，附 `NOTICE.md` 署名與機器可讀 `CATALOG.json`）。它們同時提供可複用工作流樣本，並驗證：**把使用者資料（書籍 / 文章 / 論文 / SOP / 課程講稿 / 報告合集等，EPUB/DOCX/ODT/PDF/HTML/Markdown/TXT，單檔或目錄批次）交給本流水線，會編譯成可重複使用的工作流技能，而不是摘要。**
+
+- 作品目錄、用法與蒸餾步驟：[`showcase/README.md`](showcase/README.md)
+- 輸入類型支援、三道閘門、A/B 與 6 類輸入冒煙驗證：[`showcase/VERIFICATION.md`](showcase/VERIFICATION.md)
+- 機器可讀目錄（來源/路由/閘門/A-B/許可）：[`showcase/CATALOG.json`](showcase/CATALOG.json)
+
+> 各作品來源文章版權歸原作者所有；showcase 僅收錄重寫後的結構/規則/行動邏輯（grounding 斷言出處不隨技能分發）；每個作品包內 `NOTICE.md` 保留上游 Apache-2.0 NOTICE 全文與來源文章署名。
+
 ## 安裝
 
 ```bash
@@ -51,6 +61,7 @@ node scripts/retrospect.mjs propose
 | `references/` | 判據與協議文檔：蒸餾策略、路由判據、授權政策、進化協議、A/B 評測協議 |
 | `assets/` | 產物骨架模板與 `zero-dep-search.mjs` 檢索器 |
 | `evolution/` | 進化記憶區：`CHANGELOG.md`（變更史）與 `regression-fixtures.json`（回歸題庫） |
+| `showcase/` | 輸出作品展示：以 v1.4.7 流水線端到端產出的 5 個可複用 Agent Skill + 目錄與驗證記錄 |
 
 **`assets/corpus/` 是第三方公版文本，不在 Apache-2.0 的授權範圍內。**
 這三份語料（荀子、紅樓夢、《孫子兵法》英譯）只用於內建的「大海撈針」檢索基準，
