@@ -1,11 +1,11 @@
 # 输出作品展示（Showcase）· longform-to-skill
 
-> 本目录收录由 **longform-to-skill v1.4.7** 端到端产出的 **5 个可复用 Agent Skill**（蒸馏自 X 长篇推文），全部通过 `lint-skill` / `ground-check` / `license-scan` 三道确定性闸门与 A/B 双盲实测。
+> 本目录收录由 **longform-to-skill v1.4.7** 端到端产出的 **10 个可复用 Agent Skill**（首批 5 + 下一波 5）（蒸馏自 X 长篇推文），全部通过 `lint-skill` / `ground-check` / `license-scan` 三道确定性闸门与 A/B 双盲实测。
 
 ## 这是什么 / 能做什么
 
 - **根技能 `longform-to-skill` 是蒸馏器**：把用户的任意长文资料——**书籍、文章、论文、SOP、课程讲稿、报告合集、故事等**（支持 `EPUB / DOCX / ODT / PDF / HTML / XHTML / Markdown / TXT`，单文件或目录批量）——编译成「分阶段行动指导」的 **可复用工作流技能**（路由 + 阶段手册/检查清单 + 输出契约 + 可核对完成标志 + 反模式禁忌），不是摘要。
-- **本目录的 5 个作品是端到端样例与作品集**：展示同一流水线从不同题材长文得到的可复用工作流长什么样，每个都带可复核的 provenance、闸门日志与 A/B 证据（见 [`CATALOG.json`](CATALOG.json) 与 [`VERIFICATION.md`](VERIFICATION.md)）。
+- **本目录的 10 个作品（首批 5 + 下一波 5）是端到端样例与作品集**：展示同一流水线从不同题材长文得到的可复用工作流长什么样，每个都带可复核的 provenance、闸门日志与 A/B 证据（见 [`CATALOG.json`](CATALOG.json) 与 [`VERIFICATION.md`](VERIFICATION.md)）。
 
 ### 把「你的资料」蒸馏为可复用工作流
 
@@ -30,11 +30,17 @@ node scripts/pipeline.mjs verify _work/skill/my-workflow-skill --manifest _work/
 | 3 | [`agent-skill-audit`](distilled-skills/agent-skill-audit/SKILL.md) | 实测 30+ 开源 Agent Skills，从夯到拉给你排个明明白白（附 4 维打分公式与排坑指南） — [[@Tynric_carter]]（https://x.com/Tynric_carter/status/2130506998601097596） | D | 实测30+开源Agent Skills，给出四维打分公式、五档战力榜与体检排坑清单 | lint/ground/license=0/0/0 exit 0 | 26.1%（60>25%，Δ+35pp，触发 100%/误触发 0%） |
 | 4 | [`bot-task-continuity-five-layers`](distilled-skills/bot-task-continuity-five-layers/SKILL.md) | 跨对话总断片、长任务总断线？我用五层文件兜住 Grok Bot 的任务衔接 — [[@tanglele0318]]（https://x.com/tanglele0318/status/2118594074651324510） | D | 用五层文件把规矩分工进度交接从对话剥离，加wake-on-done解决长任务断点接力 | lint/ground/license=0/0/0 exit 0 | 20.3%（100>30%，Δ+70pp，触发 100%/误触发 0%） |
 | 5 | [`agent-clean-code-gate`](distilled-skills/agent-clean-code-gate/SKILL.md) | 人人都能写出好代码：拆解并实测 Uncle Bob 为 AI Agent 写的《代码整洁之道》ub-mode — [[@longhaiqwe123]]（https://x.com/longhaiqwe123/status/2115286893663498696） | A | 拆解 Uncle Bob 的 ub-mode：先可用、再好、再实践三阶段，配 CRAP、重复度、变异测试三道量化门禁。 | lint/ground/license=0/0/0 exit 0 | 15.1%（50>40%，Δ+10pp，触发 100%/误触发 0%） |
+| 6 | [`xhs-skill-suite`](distilled-skills/xhs-skill-suite/SKILL.md) | 10 个 Skill 跑完小红书起号全流程【附完整用法】 — [[@0xluffy_eth]]（https://x.com/0xluffy_eth/status/2103117138240450569） | A | 10个小红书skill跑完起号全流程，含安装方法与可复制prompt用法。 | lint/ground/license=0/0/0 exit 0 | 48.4%（55>45%，Δ+10pp，触发 100%/误触发 0%） |
+| 7 | [`auto-ai-coding-workflow`](distilled-skills/auto-ai-coding-workflow/SKILL.md) | 雷电芽衣 on X: \"我的全自动 AI 编程工作流：配置步骤与完整 Prompt（Cindy — [[@ZacharyZhang]]（https://x.com/ZacharyZhang/status/2125064752262955388） | A | 三步全自动AI编程工作流：定稿PRD、配置环境CI、自动开发，含Cindy与T3 Code两版Prompt。 | lint/ground/license=0/0/0 exit 0 | 22.4%（100>40%，Δ+60pp，触发 100%/误触发 0%） |
+| 8 | [`creator-topic-pipeline`](distilled-skills/creator-topic-pipeline/SKILL.md) | 让 Muse 每天给 X 创作者选题：手把手教程 — [[@7998l201]]（https://x.com/7998l201/status/2113910591379124721） | A | 每日一圈的创作者选题流水线：哨兵盯热帖、三表打分选、深度研究、真跑一遍再交付。 | lint/ground/license=0/0/0 exit 0 | 64.3%（60>50%，Δ+10pp，触发 100%/误触发 0%） |
+| 9 | [`ai-manju-production`](distilled-skills/ai-manju-production/SKILL.md) | 史上最全，全套AI漫剧提示词，包含企划案，分集剧本，导演手册，视频提示词，发布包 — [[@jackzhang123vip]]（https://x.com/jackzhang123vip/status/2116494665147130256） | A | 用Claude一站式产出AI漫剧企划案、剧本、导演手册、分镜与发布包，并固化为SKILL | lint/ground/license=0/0/0 exit 0 | 16.7%（95>30%，Δ+65pp，触发 100%/误触发 0%） |
+| 10 | [`punk-xhs-cards`](distilled-skills/punk-xhs-cards/SKILL.md) | 不想重新排版，我把长文转小红书做成了 Skill — [[@AdrianPunk115]]（https://x.com/AdrianPunk115/status/2087494970341257385） | A | Punk XHS Cards：把长文转成小红书竖版知识卡片的开源skill，含安装与运行边界。 | lint/ground/license=0/0/0 exit 0 | 25%（45>25%，Δ+20pp，触发 80%/误触发 0%） |
 
 ### 每个作品的复用方式
 
 - 复制 `showcase/distilled-skills/<slug>/` 到你的 Agent 技能目录（如 `~/.agents/skills/` 或项目 `.agents/skills/`）；`SKILL.md` 的 `description` 写了触发场景与「不要用于」边界。
 - 四个 A 类技能（`literature-review-writer`、`ai-work-handoff`、`agent-clean-code-gate`；以及带 `references/stage-*.md` 的分阶段工作流）先分诊再只给当前阶段动作；D 类（`agent-skill-audit`、`bot-task-continuity-five-layers`）以检查清单 + 固定输出契约交付。
+- 下一波 5 个（`xhs-skill-suite`、`auto-ai-coding-workflow`、`creator-topic-pipeline`、`ai-manju-production`、`punk-xhs-cards`）均为 A 类分阶段技能（`references/stage-0..2.md`）：每次回复先问 3 个诊断问题，再只给当前阶段动作与可观察的完成标志。
 - 受版权保护的原文：`grounding.json` **不在**本仓库/技能包内分发（只在来源工作目录用于 `ground-check`）；所有技能内容为原文结构与规则的重写，不含原帖全文。
 
 ## 目录结构
@@ -50,18 +56,23 @@ showcase/
     agent-clean-code-gate/             # A 类（3 阶段）
     agent-skill-audit/                 # D 类（单篇轻量技能）
     bot-task-continuity-five-layers/   # D 类（单篇轻量技能）
+    xhs-skill-suite/                   # A 类（3 阶段）下一波（batch2）
+    auto-ai-coding-workflow/           # A 类（3 阶段）下一波（batch2）
+    creator-topic-pipeline/            # A 类（3 阶段）下一波（batch2）
+    ai-manju-production/               # A 类（3 阶段）下一波（batch2）
+    punk-xhs-cards/                    # A 类（3 阶段）下一波（batch2）
 ```
 
 ## 来源、版权与署名要求
 
-- **来源文章**：5 个作品均蒸馏自 X 长篇推文，版权归原作者所有，保留所有权利；来源标题/作者/链接见上表与 `CATALOG.json`。原帖不随本仓库分发，作品按 `reference_only` 处理，不构成对原帖的复制或商用许可。
+- **来源文章**：10 个作品均蒸馏自 X 长篇推文，版权归原作者所有，保留所有权利；来源标题/作者/链接见上表与 `CATALOG.json`。原帖不随本仓库分发，作品按 `reference_only` 处理，不构成对原帖的复制或商用许可。
 - **本流水线与上游**：`longform-to-skill` v1.4.7 依 **Apache License 2.0** 授权（仓库 `LICENSE` 与 `NOTICE`）。依据 NOTICE，**非作者本人（含公司/组织/个人）将本作品、其修改或衍生作品用于商业用途，或分发这些蒸馏作品时，必须明显注明作者出处于产品界面/服务说明/随附文档（`Based on longform-to-skill by lachowkinman-bot (https://github.com/lachowkinman-bot/longform-to-skill)`）并保留 NOTICE 全文。**
 - 每个作品包内 `NOTICE.md` 均包含：来源文章署名/版权声明 + 上游 `longform-to-skill` 完整 NOTICE；分发时请保留。
 - 受版权原文的 `grounding.json` / `source.txt` / `distill-pack.md` 不随作品分发（避免把原文词条打包进技能）；复核时在本地工作目录用 `ground-check` 对照即可。
 
 ## 验证与证据
 
-- 三道闸门：5/5 全部 `lint exit 0`（0 error / 0 warning）、`ground-check exit 0`（56 spans / 87 claims 词法命中）、`license-scan exit 0`（逐字重合 **0.0%** ≤ 5% 阈值）。
-- A/B 实测（协议门槛：断言 Δpass>0、盲评相对增益 ≥15%、触发召回 ≥80%、误触发 =0）：5/5 达标；A/B 为 `deepseek/deepseek-flash` 双组隔离作答 + 独立上下文盲评比较器（非人工），其中 108 经 4 轮迭代后达标。
+- 三道闸门：10/10 全部 `lint exit 0`（0 error / 0 warning）、`ground-check exit 0`（100 spans / 166 claims 词法命中：首批 56/87 + 下一波 44/79）、`license-scan exit 0`（逐字重合 **0.0%** ≤ 5% 阈值）。
+- A/B 实测（协议门槛：断言 Δpass>0、盲评相对增益 ≥15%、触发召回 ≥80%、误触发 =0）：10/10 达标；A/B 为 `deepseek/deepseek-flash` 双组隔离作答 + 独立上下文盲评比较器（非人工），其中首批 108 经 4 轮迭代后达标；下一波 282（2 轮）/115（3 轮）/205（2 轮）迭代后达标，155、283 首轮达标。
 - 输入类型冒烟（确定性 `pipeline.mjs prepare`，LLM 0 调用）：**书籍 / 文章 / 论文 / SOP / 课程讲稿 / 报告合集** 6 类全部 exit 0，均产出 `distill-pack.md` 与骨架 `SKILL.md`。
 - 明细与复跑命令：[`VERIFICATION.md`](VERIFICATION.md)、[`CATALOG.json`](CATALOG.json)。

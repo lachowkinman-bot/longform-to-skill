@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-18T19:13:58+08:00",
+  "generated_at": "2026-12-19T19:33:44.825+08:00",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -288,6 +288,296 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-18T19:13:58+08:00"
+    },
+    {
+      "slug": "xhs-skill-suite",
+      "idx": "282",
+      "source": {
+        "title": "10 个 Skill 跑完小红书起号全流程【附完整用法】",
+        "author": "[[@0xluffy_eth]]",
+        "url": "https://x.com/0xluffy_eth/status/2103117138240450569",
+        "published": "2026-09-24",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (medium; A15.3/B12.8/C15.4/D42/E18.4/F2.5)",
+      "route_ruling": "override to A (batch2 adapter default; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "10个小红书skill跑完起号全流程，含安装方法与可复制prompt用法。",
+      "package_dir": "distilled-skills/xhs-skill-suite",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 13,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 55,
+        "baseline_pass_rate": 45,
+        "pass_rate_delta": 10,
+        "blind_relative_gain": 48.4,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-19T19:33:44.825+08:00"
+    },
+    {
+      "slug": "auto-ai-coding-workflow",
+      "idx": "115",
+      "source": {
+        "title": "雷电芽衣 on X: \\\"我的全自动 AI 编程工作流：配置步骤与完整 Prompt（Cindy",
+        "author": "[[@ZacharyZhang]]",
+        "url": "https://x.com/ZacharyZhang/status/2125064752262955388",
+        "published": "2026-11-24",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (low; A29/B14.6/C16.8/D12/E10.3/F7.5)",
+      "route_ruling": "override to A (batch2 adapter default; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "三步全自动AI编程工作流：定稿PRD、配置环境CI、自动开发，含Cindy与T3 Code两版Prompt。",
+      "package_dir": "distilled-skills/auto-ai-coding-workflow",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 1,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 40,
+        "pass_rate_delta": 60,
+        "blind_relative_gain": 22.4,
+        "win_loss_tie": [
+          2,
+          2,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-19T19:33:44.825+08:00"
+    },
+    {
+      "slug": "creator-topic-pipeline",
+      "idx": "155",
+      "source": {
+        "title": "让 Muse 每天给 X 创作者选题：手把手教程",
+        "author": "[[@7998l201]]",
+        "url": "https://x.com/7998l201/status/2113910591379124721",
+        "published": "2026-10-24",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (medium; A36.8/B42.3/C32.3/D60/E11/F12.5)",
+      "route_ruling": "override to A (batch2 adapter default; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "每日一圈的创作者选题流水线：哨兵盯热帖、三表打分选、深度研究、真跑一遍再交付。",
+      "package_dir": "distilled-skills/creator-topic-pipeline",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 11,
+        "claims": 18,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 60,
+        "baseline_pass_rate": 50,
+        "pass_rate_delta": 10,
+        "blind_relative_gain": 64.3,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-19T19:33:44.825+08:00"
+    },
+    {
+      "slug": "ai-manju-production",
+      "idx": "205",
+      "source": {
+        "title": "史上最全，全套AI漫剧提示词，包含企划案，分集剧本，导演手册，视频提示词，发布包",
+        "author": "[[@jackzhang123vip]]",
+        "url": "https://x.com/jackzhang123vip/status/2116494665147130256",
+        "published": "2026-10-31",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (high; A0/B11.2/C34.9/D60/E10.7/F15)",
+      "route_ruling": "override to A (batch2 adapter default; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "用Claude一站式产出AI漫剧企划案、剧本、导演手册、分镜与发布包，并固化为SKILL",
+      "package_dir": "distilled-skills/ai-manju-production",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 95,
+        "baseline_pass_rate": 30,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 16.7,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-19T19:33:44.825+08:00"
+    },
+    {
+      "slug": "punk-xhs-cards",
+      "idx": "283",
+      "source": {
+        "title": "不想重新排版，我把长文转小红书做成了 Skill",
+        "author": "[[@AdrianPunk115]]",
+        "url": "https://x.com/AdrianPunk115/status/2087494970341257385",
+        "published": "2026-08-12",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (medium; A4.8/B36.8/C10.8/D60/E10.3/F2.5)",
+      "route_ruling": "override to A (batch2 adapter default; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "Punk XHS Cards：把长文转成小红书竖版知识卡片的开源skill，含安装与运行边界。",
+      "package_dir": "distilled-skills/punk-xhs-cards",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 45,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 20,
+        "blind_relative_gain": 25,
+        "win_loss_tie": [
+          3,
+          1,
+          1
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "deepseek/deepseek-flash blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-19T19:33:44.825+08:00"
     }
   ],
   "supported_source_types": [
