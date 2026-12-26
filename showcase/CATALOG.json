@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-26T04:58:45.383Z",
+  "generated_at": "2026-12-26T05:13:29.576Z",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -1743,6 +1743,297 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-26T04:58:45.342Z"
+    },
+    {
+      "slug": "cinematic-lighting-prompt",
+      "idx": "0",
+      "source": {
+        "title": "15分钟AIGC短片《NEXUS》，电影感的光影是怎么做出来的？（完整提示词+Skill梳理）",
+        "author": "[[@caravfxaigc]]",
+        "url": "https://x.com/caravfxaigc/status/2124851593812304183",
+        "published": "2026-11-23",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "拆解AIGC短片电影感光影：三类参考图+视频生成光影控制+效果修正的完整提示词工作流。",
+      "package_dir": "distilled-skills/cinematic-lighting-prompt",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 8,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 21.9,
+        "win_loss_tie": [
+          3,
+          1,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:13:29.550Z"
+    },
+    {
+      "slug": "ai-video-to-html-deck",
+      "idx": "87",
+      "source": {
+        "title": "教学图解版｜AI视频：从一个想法到成片的全流程（附赠完整 PPT 原件）",
+        "author": "[[@leo_xiaolei]]",
+        "url": "https://x.com/leo_xiaolei/status/2118626856199192636",
+        "published": "2026-11-06",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "B",
+      "reuse_value": 4,
+      "one_liner": "用 APS 把文章/视频转成 74 页 HTML 教学演示稿并发布到 GitHub Pages 的全流程",
+      "package_dir": "distilled-skills/ai-video-to-html-deck",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 75,
+        "baseline_pass_rate": 35,
+        "pass_rate_delta": 40,
+        "blind_relative_gain": 38.7,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:13:29.552Z"
+    },
+    {
+      "slug": "wechat-layout-personal-skill",
+      "idx": "145",
+      "source": {
+        "title": "全部公开！Codex＋Ego lite 精美公众号自动化排版全流程教程",
+        "author": "[[@Frederickkk07]]",
+        "url": "https://x.com/Frederickkk07/status/2121569549271412956",
+        "published": "2026-11-14",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "B",
+      "reuse_value": 4,
+      "one_liner": "Codex+Ego lite+秀米：用上手 Skill 配置环境，生成个人风格 Skill，再用 30 个组件完成公众号排版与微调。",
+      "package_dir": "distilled-skills/wechat-layout-personal-skill",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 6,
+        "claims": 14,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 39.7,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:13:29.554Z"
+    },
+    {
+      "slug": "speaking-framework-coach",
+      "idx": "163",
+      "source": {
+        "title": "如何练就一副令人艳羡的口才（运用这5个策略）",
+        "author": "[[@HussainIbarra]]",
+        "url": "https://x.com/HussainIbarra/status/2122359603384238090",
+        "published": "2026-11-17",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "五条提升口才的策略：清晰、静坐、沉默、停顿、框架化表达",
+      "package_dir": "distilled-skills/speaking-framework-coach",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 9,
+        "claims": 15,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 95,
+        "baseline_pass_rate": 45,
+        "pass_rate_delta": 50,
+        "blind_relative_gain": 57.4,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:13:29.555Z"
+    },
+    {
+      "slug": "ai-ue-game-pipeline",
+      "idx": "167",
+      "source": {
+        "title": "如何用 AI + Unreal（虚幻引擎） 制作游戏",
+        "author": "[[@xingbugengming]]",
+        "url": "https://x.com/xingbugengming/status/2121944621488205970",
+        "published": "2026-11-15",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "用Codex/Claude/Tripo分工完成UE场景、角色、战斗的AI游戏制作工作流",
+      "package_dir": "distilled-skills/ai-ue-game-pipeline",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 9,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 95,
+        "baseline_pass_rate": 30,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 17.8,
+        "win_loss_tie": [
+          2,
+          2,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:13:29.556Z"
     }
   ],
   "supported_source_types": [
