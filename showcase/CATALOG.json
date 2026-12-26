@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-26T05:13:29.576Z",
+  "generated_at": "2026-12-26T05:43:39.952Z",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -2034,6 +2034,300 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-26T05:13:29.556Z"
+    },
+    {
+      "slug": "deterministic-agent-shell",
+      "idx": "669",
+      "source": {
+        "title": "老Z · 后端与AI工程 on X: \\\"从“30 步只有 3 步需要推理”说起：拆透企业级 Agent 如何用确定性外围软件接住概率模型\\\"",
+        "author": "",
+        "url": "https://x.com/zcswl7961/status/2134076882748371359",
+        "published": "2026-12-19",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "用确定性外围软件接住概率模型：30步仅3步需推理，把27步收归代码将成功率从21.5%拉回85.7%。",
+      "package_dir": "distilled-skills/deterministic-agent-shell",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 6,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 40,
+        "pass_rate_delta": 60,
+        "blind_relative_gain": 30.6,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:43:39.927Z"
+    },
+    {
+      "slug": "portrait-gif-stickers",
+      "idx": "215",
+      "source": {
+        "title": "手把手教你用 ChatGPT 制作专属动态表情包！12 种画风任选，Skill 免费开源！已升级到V3！",
+        "author": "[[@VaneAILab]]",
+        "url": "https://x.com/VaneAILab/status/2119777686591795439",
+        "published": "2026-11-09",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "基于开源 Skill 上传照片/角色，选 12 种画风与主题生成专属动态表情包",
+      "package_dir": "distilled-skills/portrait-gif-stickers",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 8,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 30,
+        "pass_rate_delta": 70,
+        "blind_relative_gain": 47.5,
+        "win_loss_tie": [
+          4,
+          0,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:43:39.930Z"
+    },
+    {
+      "slug": "wechat-minigame-launch-7steps",
+      "idx": "259",
+      "source": {
+        "title": "我用 Claude Code 做微信小游戏，从注册到开广告赚钱：要不要公司、备案、版号、花多少钱，七步讲清楚",
+        "author": "[[@benshandebiao]]",
+        "url": "https://x.com/benshandebiao/status/2121442979999297863",
+        "published": "2026-11-14",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "用 Claude Code 做微信小游戏七步流程：确认资格、注册、开发、审核、开流量主、放广告、引流。",
+      "package_dir": "distilled-skills/wechat-minigame-launch-7steps",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md",
+        "references/stage-4.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 9,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 90,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 18.4,
+        "win_loss_tie": [
+          2,
+          0,
+          3
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:43:39.931Z"
+    },
+    {
+      "slug": "interactive-anatomy-diagram",
+      "idx": "300",
+      "source": {
+        "title": "写出这个 Skill 的人简直神了！",
+        "author": "[[@yunxi0623]]",
+        "url": "https://x.com/yunxi0623/status/2117933097320890541",
+        "published": "2026-11-04",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "B",
+      "reuse_value": 4,
+      "one_liner": "介绍开源 Anatomy Skill，用 Codex 生成可点击拖动的交互式技术原理图，并给出安装、提示词与验收流程。",
+      "package_dir": "distilled-skills/interactive-anatomy-diagram",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md",
+        "references/stage-4.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 30,
+        "pass_rate_delta": 70,
+        "blind_relative_gain": 34.3,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:43:39.933Z"
+    },
+    {
+      "slug": "kids-science-animation",
+      "idx": "330",
+      "source": {
+        "title": "怎么用 AI 给自己的孩子做一集动画？从一张纸开始",
+        "author": "[[@kayshen_xu]]",
+        "url": "https://x.com/kayshen_xu/status/2121899799670636661",
+        "published": "2026-11-15",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "用 AI 给孩子做一集科普动画的五步流程，附开源 Skill 仓库",
+      "package_dir": "distilled-skills/kids-science-animation",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 6,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 45,
+        "pass_rate_delta": 55,
+        "blind_relative_gain": 21.4,
+        "win_loss_tie": [
+          3,
+          2,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T05:43:39.934Z"
     }
   ],
   "supported_source_types": [

@@ -2,7 +2,7 @@
 
 > 生成时间：2026-12-18T19:13:58+08:00；2026-12-26 增补微信长文 5 个 + X 长文 batch3 5 个；流水线：`longform-to-skill` v1.4.7（commit `2363c7d`）；全部为确定性脚本可复跑；LLM 步骤仅用于填充与 A/B。
 
-## 1. 三十五个输出作品：三道确定性闸门（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5）
+## 1. 四十个输出作品：三道确定性闸门（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5 + X 长文 batch7 5）
 
 | Skill | lint | ground-check | license-scan（逐字重合） | grounding |
 |---|---|---|---|---|
@@ -41,10 +41,15 @@
 | `wechat-layout-personal-skill` | exit 0（0 error/0 warn） | exit 0（6 spans / 14 claims，词法命中） | exit 0（0.0% ≤ 5%） | 6 spans / 14 claims，**不随包分发** |
 | `speaking-framework-coach` | exit 0（0 error/0 warn） | exit 0（9 spans / 15 claims，词法命中） | exit 0（0.0% ≤ 5%） | 9 spans / 15 claims，**不随包分发** |
 | `ai-ue-game-pipeline` | exit 0（0 error/0 warn） | exit 0（9 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 9 spans / 16 claims，**不随包分发** |
+| `deterministic-agent-shell` | exit 0（0 error/0 warn） | exit 0（6 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 6 spans / 16 claims，**不随包分发** |
+| `portrait-gif-stickers` | exit 0（0 error/0 warn） | exit 0（8 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 8 spans / 16 claims，**不随包分发** |
+| `wechat-minigame-launch-7steps` | exit 0（0 error/0 warn） | exit 0（9 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 9 spans / 16 claims，**不随包分发** |
+| `interactive-anatomy-diagram` | exit 0（0 error/0 warn） | exit 0（12 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 12 spans / 16 claims，**不随包分发** |
+| `kids-science-animation` | exit 0（0 error/0 warn） | exit 0（6 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 6 spans / 16 claims，**不随包分发** |
 
 闸门说明：`lint-skill.mjs`（结构/frontmatter/死文件；包内无 `evals/`、无 README 等禁用文件）；`ground-check.mjs --manifest`（断言 span 完整落在单个 chunk 内，且至少一个 term 逐字出现在对应 source 行区间）；`license-scan.mjs`（产物与原文逐字重合 ≤ 5%，实测 0.0%）。合计 161 spans / 267 claims。
 
-## 2. 三十五个输出作品：A/B 实测（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5）（协议门槛见 `references/ab-eval-protocol.md`）
+## 2. 四十个输出作品：A/B 实测（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5 + X 长文 batch7 5）（协议门槛见 `references/ab-eval-protocol.md`）
 
 | Skill | 断言 with > baseline | 盲评相对增益 | 胜/负/平 | 正向触发召回 | 误触发 | 门槛 |
 |---|---|---|---|---|---|---|
@@ -83,6 +88,11 @@
 | `wechat-layout-personal-skill` | 100% > 25%（Δ +75 pp） | 39.7% | 4/1/0 | 80% | 0% | PASS |
 | `speaking-framework-coach` | 95% > 45%（Δ +50 pp） | 57.4% | 5/0/0 | 80% | 0% | PASS |
 | `ai-ue-game-pipeline` | 95% > 30%（Δ +65 pp） | 17.8% | 2/2/1 | 100% | 0% | PASS |
+| `deterministic-agent-shell` | 100% > 40%（Δ +60 pp） | 30.6% | 4/1/0 | 100% | 0% | PASS |
+| `portrait-gif-stickers` | 100% > 30%（Δ +70 pp） | 47.5% | 4/0/1 | 100% | 0% | PASS |
+| `wechat-minigame-launch-7steps` | 90% > 25%（Δ +65 pp） | 18.4% | 2/0/3 | 100% | 0% | PASS |
+| `interactive-anatomy-diagram` | 100% > 30%（Δ +70 pp） | 34.3% | 4/1/0 | 80% | 0% | PASS |
+| `kids-science-animation` | 100% > 45%（Δ +55 pp） | 21.4% | 3/2/0 | 80% | 0% | PASS |
 
 - 隔离：每道题/每组/每条触发/每位比较器调用均为独立无状态请求；with_skill 组挂载技能全文，baseline 组只给通用助手提示、不给任何技能文本或暗示；盲评比较器仅读取无来源标签的 A/B 文本（无 hidden 映射）。
 - 比较器：前两批为 `deepseek/deepseek-flash`（LLM，非人类评审）；微信长文 4 个 HR/合规作品用 `opencode/muse-ember-1.1-free`、`build-agent-harness-tutorial` 用本地 `ollama/qwen2.5:14b` 作答与盲评（LLM，非人类评审）。触发查询均为 5 正 + 5 近似干扰；表格中「误触发」要求为 0%。；X 长文 batch3 5 个用 `opencode-go/deepseek-v4.1-flash`（Rune OpenCode CLI 独立会话）作答与盲评。
@@ -93,10 +103,11 @@
 - X 长文（batch4）迭代记录：5 个作品全部达标（明细见 `review-status-batch4.json`；填充与 A/B 用 Rune OpenCode CLI / opencode-go/deepseek-v4.1-flash 独立会话）。
 - X 长文（batch5）迭代记录：5 个作品全部达标（明细见 `review-status-batch5.json`；填充与 A/B 用 Rune OpenCode CLI / opencode-go/deepseek-v4.1-flash 独立会话）。
 - X 长文（batch6）迭代记录：5 个作品全部达标（明细见 `review-status-batch6.json`；填充与 A/B 用 Rune OpenCode CLI / opencode-go/deepseek-v4.1-flash 独立会话）。
+- X 长文（batch7）迭代记录：5 个作品全部达标（明细见 `review-status-batch7.json`；填充与 A/B 用 Rune OpenCode CLI / opencode-go/deepseek-v4.1-flash 独立会话）。
 
 ## 3. 输入类型冒烟（`pipeline.mjs prepare`，0 LLM）
 
-目标：确认同一套根流水线可把「用户资料」各类长文蒸馏到「精华包 + 可填骨架」，再由填满 + 三闸门 + A/B 产出可复用工作流（本页 §1/§2 的 35 个作品为完整端到端证据）。
+目标：确认同一套根流水线可把「用户资料」各类长文蒸馏到「精华包 + 可填骨架」，再由填满 + 三闸门 + A/B 产出可复用工作流（本页 §1/§2 的 40 个作品为完整端到端证据）。
 
 | 类型 | 样例 | exit | 脚本路由建议 / 置信度 | 抽取 | 精华包字符 | 骨架 `SKILL.md` |
 |---|---|---|---|---|---|---|
