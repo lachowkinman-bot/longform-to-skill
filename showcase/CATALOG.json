@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-26T04:37:05.028Z",
+  "generated_at": "2026-12-26T04:58:45.383Z",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -1453,6 +1453,296 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-26T04:37:04.993Z"
+    },
+    {
+      "slug": "tvc-brand-video-sop",
+      "idx": "611",
+      "source": {
+        "title": "真干货 | Gemini 4 Neon + Google Flow，一键搞定 TVC 品牌大片",
+        "author": "[[@369Serena]]",
+        "url": "https://x.com/369Serena/status/2129845197198827522",
+        "published": "2026-12-07",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "Gemini 4 Neon+Google Flow做TVC品牌片SOP：逐帧拆解、Flow出片、验片配乐、三道防翻车闸门。",
+      "package_dir": "distilled-skills/tvc-brand-video-sop",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 9,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 22.2,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:58:45.337Z"
+    },
+    {
+      "slug": "pi-agent-runtime-study",
+      "idx": "9042",
+      "source": {
+        "title": "Pi Agent Harness: Source Study Notes",
+        "author": "[[Max Khor]]",
+        "url": "https://maxkskhor.github.io/pi-source-study-notes.html",
+        "published": "2026-07-28",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "Pi 源码研究笔记：包边界、流式 I/O、agent loop、会话分支与压缩、扩展边界，附仓库链接。",
+      "package_dir": "distilled-skills/pi-agent-runtime-study",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 30,
+        "pass_rate_delta": 70,
+        "blind_relative_gain": 18.6,
+        "win_loss_tie": [
+          3,
+          2,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:58:45.339Z"
+    },
+    {
+      "slug": "big-three-diagnosis",
+      "idx": "9060",
+      "source": {
+        "title": "密歇根大学最新 AI 编程课把方法论做成了五个 Skill：「Applied Agentic Software Engineering」深度解读",
+        "author": "[[@shao__meng]]",
+        "url": "https://x.com/shao__meng/status/2108384062796873888",
+        "published": "2026-10-09",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "B",
+      "reuse_value": 5,
+      "one_liner": "密歇根 AASE 课程把 AI 编程方法论做成五个 Skill，含 Big Three 诊断与护栏设计。",
+      "package_dir": "distilled-skills/big-three-diagnosis",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 8,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 15.2,
+        "win_loss_tie": [
+          3,
+          1,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:58:45.340Z"
+    },
+    {
+      "slug": "design-agent-harness",
+      "idx": "9242",
+      "source": {
+        "title": "How We Built Our Design Agent",
+        "author": "[[A. Irgashev]] [[S. Talegaonkar]]",
+        "url": "https://www.langchain.com/blog/design-agent",
+        "published": "2026-10-28",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "LangChain设计agent架构：harness、Skills/Wiki知识组织、spec-driven设计、chief-of-staff与自改进harness，附开源仓库。",
+      "package_dir": "distilled-skills/design-agent-harness",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 40,
+        "pass_rate_delta": 60,
+        "blind_relative_gain": 65.5,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:58:45.341Z"
+    },
+    {
+      "slug": "enterprise-kb-delivery",
+      "idx": "91",
+      "source": {
+        "title": "一线 FDE 深度复盘：企业 AI 知识库，从 demo 到真正用起来",
+        "author": "[[@xiaomanhedy]]",
+        "url": "https://x.com/xiaomanhedy/status/2113174733344673956",
+        "published": "2026-10-22",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "企业AI知识库从卖点到验收的十一段落地复盘，附七节检查清单。",
+      "package_dir": "distilled-skills/enterprise-kb-delivery",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 35,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 41.5,
+        "win_loss_tie": [
+          4,
+          0,
+          1
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:58:45.342Z"
     }
   ],
   "supported_source_types": [
