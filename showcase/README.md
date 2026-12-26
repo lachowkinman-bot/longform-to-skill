@@ -1,11 +1,11 @@
 # 输出作品展示（Showcase）· longform-to-skill
 
-> 本目录收录由 **longform-to-skill v1.4.7** 端到端产出的 **40 个可复用 Agent Skill**（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5 + X 长文 batch7 5）（蒸馏自 X 长篇推文与微信公众号长文），全部通过 `lint-skill` / `ground-check` / `license-scan` 三道确定性闸门与 A/B 双盲实测。
+> 本目录收录由 **longform-to-skill v1.4.7** 端到端产出的 **45 个可复用 Agent Skill**（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5 + X 长文 batch7 5 + X 长文 batch8 5）（蒸馏自 X 长篇推文与微信公众号长文），全部通过 `lint-skill` / `ground-check` / `license-scan` 三道确定性闸门与 A/B 双盲实测。
 
 ## 这是什么 / 能做什么
 
 - **根技能 `longform-to-skill` 是蒸馏器**：把用户的任意长文资料——**书籍、文章、论文、SOP、课程讲稿、报告合集、故事等**（支持 `EPUB / DOCX / ODT / PDF / HTML / XHTML / Markdown / TXT`，单文件或目录批量）——编译成「分阶段行动指导」的 **可复用工作流技能**（路由 + 阶段手册/检查清单 + 输出契约 + 可核对完成标志 + 反模式禁忌），不是摘要。
-- **本目录的 40 个作品（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5 + X 长文 batch7 5）是端到端样例与作品集**：展示同一流水线从不同题材长文得到的可复用工作流长什么样，每个都带可复核的 provenance、闸门日志与 A/B 证据（见 [`CATALOG.json`](CATALOG.json) 与 [`VERIFICATION.md`](VERIFICATION.md)）。
+- **本目录的 45 个作品（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5 + X 长文 batch4 5 + X 长文 batch5 5 + X 长文 batch6 5 + X 长文 batch7 5 + X 长文 batch8 5）是端到端样例与作品集**：展示同一流水线从不同题材长文得到的可复用工作流长什么样，每个都带可复核的 provenance、闸门日志与 A/B 证据（见 [`CATALOG.json`](CATALOG.json) 与 [`VERIFICATION.md`](VERIFICATION.md)）。
 
 ### 把「你的资料」蒸馏为可复用工作流
 
@@ -65,6 +65,11 @@ node scripts/pipeline.mjs verify _work/skill/my-workflow-skill --manifest _work/
 | 38 | [`wechat-minigame-launch-7steps`](distilled-skills/wechat-minigame-launch-7steps/SKILL.md) | 我用 Claude Code 做微信小游戏，从注册到开广告赚钱：要不要公司、备案、版号、花多少钱，七步讲清楚 — [[@benshandebiao]]（https://x.com/benshandebiao/status/2121442979999297863） | A | 用 Claude Code 做微信小游戏七步流程：确认资格、注册、开发、审核、开流量主、放广告、引流。 | lint/ground/license=0/0/0 exit 0 | 18.4%（90%>25%，Δ+65pp，触发 100%/误触发 0%） |
 | 39 | [`interactive-anatomy-diagram`](distilled-skills/interactive-anatomy-diagram/SKILL.md) | 写出这个 Skill 的人简直神了！ — [[@yunxi0623]]（https://x.com/yunxi0623/status/2117933097320890541） | A | 介绍开源 Anatomy Skill，用 Codex 生成可点击拖动的交互式技术原理图，并给出安装、提示词与验收流程。 | lint/ground/license=0/0/0 exit 0 | 34.3%（100%>30%，Δ+70pp，触发 80%/误触发 0%） |
 | 40 | [`kids-science-animation`](distilled-skills/kids-science-animation/SKILL.md) | 怎么用 AI 给自己的孩子做一集动画？从一张纸开始 — [[@kayshen_xu]]（https://x.com/kayshen_xu/status/2121899799670636661） | A | 用 AI 给孩子做一集科普动画的五步流程，附开源 Skill 仓库 | lint/ground/license=0/0/0 exit 0 | 21.4%（100%>45%，Δ+55pp，触发 80%/误触发 0%） |
+| 41 | [`code-doc-pipeline`](distilled-skills/code-doc-pipeline/SKILL.md) | 不用一个 3D 模型，用 AI 写代码\"拍\"出 3 分钟亚马逊雨林纪录片 — [[@leo_xiaolei]]（https://x.com/leo_xiaolei/status/2113548281804739047） | A | 不用 3D 模型，用 three.js 程序化生成 + 多智能体并行施工 + 截图对比迭代，代码拍出 3 分钟雨林纪录片。 | lint/ground/license=0/0/0 exit 0 | 44.6%（100%>25%，Δ+75pp，触发 80%/误触发 0%） |
+| 42 | [`ios-app-agent-pipeline`](distilled-skills/ios-app-agent-pipeline/SKILL.md) | GREG ISENBERG on X: \"How to build a 1 person $80M iOS app company with AI agents (Claude, Gemini, ChatGPT etc)\" — X 作者（https://x.com/gregisenberg/status/2134031580272238781） | A | 一人用 AI agents 做 iOS 应用的完整流程：skills 安装、评论挖掘、定价、本地化与批量迭代。 | lint/ground/license=0/0/0 exit 0 | 18.2%（100%>35%，Δ+65pp，触发 100%/误触发 0%） |
+| 43 | [`multimodal-data-cleaning-sop`](distilled-skills/multimodal-data-cleaning-sop/SKILL.md) | FDE 实战案例｜数据清洗（海量多模态数据，怎么洗成一套可信数据） — [[@miles_mazy]]（https://x.com/miles_mazy/status/2115006510979801566） | A | 八步把海量多模态数据洗成可信数据：定规范、留原文、连关系、分模态处理、证据分级、去重、可查询、版本入库。 | lint/ground/license=0/0/0 exit 0 | 36.8%（100%>35%，Δ+65pp，触发 100%/误触发 0%） |
+| 44 | [`qwen-image-local-deploy`](distilled-skills/qwen-image-local-deploy/SKILL.md) | Qwen-Image 2.1 本地部署实战：从此生图自由 — [[@FiniYang]]（https://x.com/FiniYang/status/2103847036147916947） | A | Qwen-Image 2.1本地部署实战：ComfyUI/Unsloth/Diffusers三路线与排障。 | lint/ground/license=0/0/0 exit 0 | 22.4%（100%>25%，Δ+75pp，触发 100%/误触发 0%） |
+| 45 | [`startup-idea-validation-5steps`](distilled-skills/startup-idea-validation-5steps/SKILL.md) | 我研究了 AI 推荐的 294 个创业点子，发现大多数人第一步就做错了 — [[@FinnTsai88]]（https://x.com/FinnTsai88/status/2113963779558117539） | A | 五步创业验证法：从真实抱怨找问题、AI 做调查、找已收钱的人、先做能收钱的版本、争取首笔收入。 | lint/ground/license=0/0/0 exit 0 | 55.6%（100%>60%，Δ+40pp，触发 100%/误触发 0%） |
 
 ### 每个作品的复用方式
 
@@ -73,6 +78,7 @@ node scripts/pipeline.mjs verify _work/skill/my-workflow-skill --manifest _work/
 - 下一波 5 个（`xhs-skill-suite`、`auto-ai-coding-workflow`、`creator-topic-pipeline`、`ai-manju-production`、`punk-xhs-cards`）均为 A 类分阶段技能（`references/stage-0..2.md`）：每次回复先问 3 个诊断问题，再只给当前阶段动作与可观察的完成标志。
 - 微信长文 5 个（`mexico-46h-workweek-hr-playbook`、`us-harassment-complaint-hr-sop`、`uk-unfair-dismissal-6m-playbook`、`thailand-nonb-workpermit-hr-playbook`、`build-agent-harness-tutorial`）同样为 A 类分阶段技能（`references/stage-0..2.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时的退路。其中四个 HR/用工合规手册属单源公开解读，行动前须向当地律师复核；Agent Harness 教程的代码需自行实测并补权限、安全与生产治理。
 - X 长文 batch3 5 个（`codex-collage-broll-pipeline`、`whitebox-shot-lock`、`cloudflare-backend-guardrails`、`character-asset-card-pipeline`、`notebooklm-comic-prompts`）同样为 A 类分阶段技能（`references/stage-0..3.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时退路；与已发布 10 个及本机 625 个已安装 Skill 经去重门槛复核后选入（见 CATALOG 批注）。
+- X 长文 batch8 5 个（`code-doc-pipeline`、`ios-app-agent-pipeline`、`multimodal-data-cleaning-sop`、`qwen-image-local-deploy`、`startup-idea-validation-5steps`）同样为 A 类分阶段技能（`references/stage-*.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时退路；已对照已发布与已安装 Skill 通过去重门槛。
 - X 长文 batch7 5 个（`deterministic-agent-shell`、`portrait-gif-stickers`、`wechat-minigame-launch-7steps`、`interactive-anatomy-diagram`、`kids-science-animation`）同样为 A 类分阶段技能（`references/stage-*.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时退路；已对照已发布与已安装 Skill 通过去重门槛。
 - X 长文 batch6 5 个（`cinematic-lighting-prompt`、`ai-video-to-html-deck`、`wechat-layout-personal-skill`、`speaking-framework-coach`、`ai-ue-game-pipeline`）同样为 A 类分阶段技能（`references/stage-*.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时退路；已对照已发布与已安装 Skill 通过去重门槛。
 - X 长文 batch5 5 个（`tvc-brand-video-sop`、`pi-agent-runtime-study`、`big-three-diagnosis`、`design-agent-harness`、`enterprise-kb-delivery`）同样为 A 类分阶段技能（`references/stage-*.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时退路；已对照已发布与已安装 Skill 通过去重门槛。
@@ -98,6 +104,11 @@ showcase/
     ai-manju-production/               # A 类（3 阶段）下一波（batch2）
     punk-xhs-cards/                    # A 类（3 阶段）下一波（batch2）
     mexico-46h-workweek-hr-playbook/         # A 类（3 阶段）微信长文（batch3）
+    code-doc-pipeline/                 # A 类（3 阶段）X 长文（batch8）
+    ios-app-agent-pipeline/            # A 类（3 阶段）X 长文（batch8）
+    multimodal-data-cleaning-sop/      # A 类（5 阶段）X 长文（batch8）
+    qwen-image-local-deploy/           # A 类（3 阶段）X 长文（batch8）
+    startup-idea-validation-5steps/    # A 类（5 阶段）X 长文（batch8）
     deterministic-agent-shell/         # A 类（3 阶段）X 长文（batch7）
     portrait-gif-stickers/             # A 类（3 阶段）X 长文（batch7）
     wechat-minigame-launch-7steps/     # A 类（5 阶段）X 长文（batch7）
@@ -131,18 +142,19 @@ showcase/
 
 ## 来源、版权与署名要求
 
-- **来源文章**：40 个作品蒸馏自 X 长篇推文与微信公众号长文，版权归原作者所有，保留所有权利；来源标题/作者/链接见上表与 `CATALOG.json`。原文不随本仓库分发，作品按 `reference_only` 处理，不构成对原文的复制或商用许可。
+- **来源文章**：45 个作品蒸馏自 X 长篇推文与微信公众号长文，版权归原作者所有，保留所有权利；来源标题/作者/链接见上表与 `CATALOG.json`。原文不随本仓库分发，作品按 `reference_only` 处理，不构成对原文的复制或商用许可。
 - **本流水线与上游**：`longform-to-skill` v1.4.7 依 **Apache License 2.0** 授权（仓库 `LICENSE` 与 `NOTICE`）。依据 NOTICE，**非作者本人（含公司/组织/个人）将本作品、其修改或衍生作品用于商业用途，或分发这些蒸馏作品时，必须明显注明作者出处于产品界面/服务说明/随附文档（`Based on longform-to-skill by lachowkinman-bot (https://github.com/lachowkinman-bot/longform-to-skill)`）并保留 NOTICE 全文。**
 - 每个作品包内 `NOTICE.md` 均包含：来源文章署名/版权声明 + 上游 `longform-to-skill` 完整 NOTICE；分发时请保留。
 - 受版权原文的 `grounding.json` / `source.txt` / `distill-pack.md` 不随作品分发（避免把原文词条打包进技能）；复核时在本地工作目录用 `ground-check` 对照即可。
 
 ## 验证与证据
 
-- 三道闸门：40/40 全部 `lint exit 0`（0 error / 0 warning）、`ground-check exit 0`（386 spans / 662 claims 词法命中：首批 56/87 + 下一波 44/79 + 微信长文 61/101 + X 长文 batch3 36/80 + X 长文 batch4 53/78 + X 长文 batch5 51/80 + X 长文 batch6 44/77 + X 长文 batch7 41/80）、`license-scan exit 0`（逐字重合 **0.0%** ≤ 5% 阈值）。
-- A/B 实测（协议门槛：断言 Δpass>0、盲评相对增益 ≥15%、触发召回 ≥80%、误触发 =0）：40/40 达标；A/B 为双组隔离作答 + 独立上下文盲评比较器（非人工）：前两批使用 `deepseek/deepseek-flash`，微信长文四个 HR/合规作品用 `opencode/muse-ember-1.1-free` 盲评，`build-agent-harness-tutorial` 用本地 `ollama/qwen2.5:14b` 作答与盲评。前两批中首批 108 经 4 轮迭代后达标；下一波 282（2 轮）/115（3 轮）/205（2 轮）迭代后达标，155、283 首轮达标；微信长文 4 个首轮达标，`build-agent-harness-tutorial` 在补入流式解析与工具系统实现要点后重跑达标（增益 5% → 58.1%）。
+- 三道闸门：45/45 全部 `lint exit 0`（0 error / 0 warning）、`ground-check exit 0`（432 spans / 741 claims 词法命中：首批 56/87 + 下一波 44/79 + 微信长文 61/101 + X 长文 batch3 36/80 + X 长文 batch4 53/78 + X 长文 batch5 51/80 + X 长文 batch6 44/77 + X 长文 batch7 41/80 + X 长文 batch8 46/79）、`license-scan exit 0`（逐字重合 **0.0%** ≤ 5% 阈值）。
+- A/B 实测（协议门槛：断言 Δpass>0、盲评相对增益 ≥15%、触发召回 ≥80%、误触发 =0）：45/45 达标；A/B 为双组隔离作答 + 独立上下文盲评比较器（非人工）：前两批使用 `deepseek/deepseek-flash`，微信长文四个 HR/合规作品用 `opencode/muse-ember-1.1-free` 盲评，`build-agent-harness-tutorial` 用本地 `ollama/qwen2.5:14b` 作答与盲评。前两批中首批 108 经 4 轮迭代后达标；下一波 282（2 轮）/115（3 轮）/205（2 轮）迭代后达标，155、283 首轮达标；微信长文 4 个首轮达标，`build-agent-harness-tutorial` 在补入流式解析与工具系统实现要点后重跑达标（增益 5% → 58.1%）。
 - X 长文 batch3（2026-12-26，去重选入）：`codex-collage-broll-pipeline`（3 轮）/`whitebox-shot-lock`（8 轮）/`character-asset-card-pipeline`（2 轮）迭代达标，`cloudflare-backend-guardrails`、`notebooklm-comic-prompts` 首轮达标；填充与 A/B 用 Rune OpenCode CLI（opencode-go/deepseek-v4.1-flash）独立会话，协议与阈值不变。
 - X 长文 batch4（2026-12-26，去重选入）：5 个新作品（`dual-lipsync-mv-pipeline`、`software-factory-seven-layers`、`minimal-bash-agent-harness`、`fde-sales-sop`、`llm-ontology-builder`）三闸门 15/15 exit 0，A/B 5/5 达标；填充与 A/B 用 Rune OpenCode CLI（opencode-go/deepseek-v4.1-flash）独立会话，协议与阈值不变。
 - X 长文 batch5（2026-12-26，去重选入）：5 个新作品（`tvc-brand-video-sop`、`pi-agent-runtime-study`、`big-three-diagnosis`、`design-agent-harness`、`enterprise-kb-delivery`）三闸门 15/15 exit 0，A/B 5/5 达标；填充与 A/B 用 Rune OpenCode CLI（opencode-go/deepseek-v4.1-flash）独立会话，协议与阈值不变。
 - X 长文 batch6（2026-12-26，去重选入）：5 个新作品（`cinematic-lighting-prompt`、`ai-video-to-html-deck`、`wechat-layout-personal-skill`、`speaking-framework-coach`、`ai-ue-game-pipeline`）三闸门 15/15 exit 0，A/B 5/5 达标；填充与 A/B 用 Rune OpenCode CLI（opencode-go/deepseek-v4.1-flash）独立会话，协议与阈值不变。
 - X 长文 batch7（2026-12-26，去重选入）：5 个新作品（`deterministic-agent-shell`、`portrait-gif-stickers`、`wechat-minigame-launch-7steps`、`interactive-anatomy-diagram`、`kids-science-animation`）三闸门 15/15 exit 0，A/B 5/5 达标；填充与 A/B 用 Rune OpenCode CLI（opencode-go/deepseek-v4.1-flash）独立会话，协议与阈值不变。
+- X 长文 batch8（2026-12-26，去重选入）：5 个新作品（`code-doc-pipeline`、`ios-app-agent-pipeline`、`multimodal-data-cleaning-sop`、`qwen-image-local-deploy`、`startup-idea-validation-5steps`）三闸门 15/15 exit 0，A/B 5/5 达标；填充与 A/B 用 Rune OpenCode CLI（opencode-go/deepseek-v4.1-flash）独立会话，协议与阈值不变。
 - 明细与复跑命令：[`VERIFICATION.md`](VERIFICATION.md)、[`CATALOG.json`](CATALOG.json)。

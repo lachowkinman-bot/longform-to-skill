@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-26T05:43:39.952Z",
+  "generated_at": "2026-12-26T06:21:24.765Z",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -2328,6 +2328,300 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-26T05:43:39.934Z"
+    },
+    {
+      "slug": "code-doc-pipeline",
+      "idx": "9304",
+      "source": {
+        "title": "不用一个 3D 模型，用 AI 写代码\\\"拍\\\"出 3 分钟亚马逊雨林纪录片",
+        "author": "[[@leo_xiaolei]]",
+        "url": "https://x.com/leo_xiaolei/status/2113548281804739047",
+        "published": "2026-10-23",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "不用 3D 模型，用 three.js 程序化生成 + 多智能体并行施工 + 截图对比迭代，代码拍出 3 分钟雨林纪录片。",
+      "package_dir": "distilled-skills/code-doc-pipeline",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 15,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 44.6,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T06:21:24.736Z"
+    },
+    {
+      "slug": "ios-app-agent-pipeline",
+      "idx": "662",
+      "source": {
+        "title": "GREG ISENBERG on X: \\\"How to build a 1 person $80M iOS app company with AI agents (Claude, Gemini, ChatGPT etc)\\\"",
+        "author": "",
+        "url": "https://x.com/gregisenberg/status/2134031580272238781",
+        "published": "2026-12-19",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "一人用 AI agents 做 iOS 应用的完整流程：skills 安装、评论挖掘、定价、本地化与批量迭代。",
+      "package_dir": "distilled-skills/ios-app-agent-pipeline",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 8,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 35,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 18.2,
+        "win_loss_tie": [
+          3,
+          0,
+          2
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T06:21:24.739Z"
+    },
+    {
+      "slug": "multimodal-data-cleaning-sop",
+      "idx": "9188",
+      "source": {
+        "title": "FDE 实战案例｜数据清洗（海量多模态数据，怎么洗成一套可信数据）",
+        "author": "[[@miles_mazy]]",
+        "url": "https://x.com/miles_mazy/status/2115006510979801566",
+        "published": "2026-10-27",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "B",
+      "reuse_value": 4,
+      "one_liner": "八步把海量多模态数据洗成可信数据：定规范、留原文、连关系、分模态处理、证据分级、去重、可查询、版本入库。",
+      "package_dir": "distilled-skills/multimodal-data-cleaning-sop",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md",
+        "references/stage-4.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 35,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 36.8,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T06:21:24.740Z"
+    },
+    {
+      "slug": "qwen-image-local-deploy",
+      "idx": "9083",
+      "source": {
+        "title": "Qwen-Image 2.1 本地部署实战：从此生图自由",
+        "author": "[[@FiniYang]]",
+        "url": "https://x.com/FiniYang/status/2103847036147916947",
+        "published": "2026-09-26",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "Qwen-Image 2.1本地部署实战：ComfyUI/Unsloth/Diffusers三路线与排障。",
+      "package_dir": "distilled-skills/qwen-image-local-deploy",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 6,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 22.4,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T06:21:24.741Z"
+    },
+    {
+      "slug": "startup-idea-validation-5steps",
+      "idx": "256",
+      "source": {
+        "title": "我研究了 AI 推荐的 294 个创业点子，发现大多数人第一步就做错了",
+        "author": "[[@FinnTsai88]]",
+        "url": "https://x.com/FinnTsai88/status/2113963779558117539",
+        "published": "2026-10-24",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "五步创业验证法：从真实抱怨找问题、AI 做调查、找已收钱的人、先做能收钱的版本、争取首笔收入。",
+      "package_dir": "distilled-skills/startup-idea-validation-5steps",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md",
+        "references/stage-4.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 60,
+        "pass_rate_delta": 40,
+        "blind_relative_gain": 55.6,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T06:21:24.742Z"
     }
   ],
   "supported_source_types": [
