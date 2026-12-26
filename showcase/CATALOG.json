@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-19T19:33:44.825+08:00",
+  "generated_at": "2026-12-26T11:46:04.121+08:00",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -578,6 +578,296 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-19T19:33:44.825+08:00"
+    },
+    {
+      "slug": "mexico-46h-workweek-hr-playbook",
+      "idx": "wx-b187-02",
+      "source": {
+        "title": "墨西哥每周工时降到 46 小时：怎么保住交付，又不让工人收入掉太多",
+        "author": "（剪藏未记录作者）",
+        "url": "https://mp.weixin.qq.com/s?__biz=MzcwNjM3NzgwOQ==&mid=2247484000&idx=1&sn=e5a1f0de6fd2ea109543ef6c406a26a7&chksm=f587c690a8a4f17d94bb03330a74ecf5c212dc2f1bc56f6cf6fd638ee3e081c9d5a975d79d6b&scene=126&sessionid=1798079374",
+        "published": "2026-12-24",
+        "type": "WeChat article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (high; A2.4/B18.9/C4.2/D60/E32.2/F0)",
+      "route_ruling": "override to A (operator triage: article supplies an actionable playbook/tutorial, not a single narrative; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "墨西哥 2027 每周工时降至 46 小时的 HR 落地手册：核对规则与影响盘点、比较 A/B/C 补产能与收入、按沟通签署与 EOR 异常落地（单源，须律师复核）。",
+      "package_dir": "distilled-skills/mexico-46h-workweek-hr-playbook",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 20,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 90,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 24.6,
+        "win_loss_tie": [
+          3,
+          2,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode/muse-ember-1.1-free blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T11:46:04.121+08:00"
+    },
+    {
+      "slug": "us-harassment-complaint-hr-sop",
+      "idx": "wx-b187-03",
+      "source": {
+        "title": "美国员工投诉性骚扰，能把投诉的人调走吗？",
+        "author": "（剪藏未记录作者）",
+        "url": "https://mp.weixin.qq.com/s?__biz=MzcwNjM3NzgwOQ==&mid=2247484014&idx=1&sn=a81f5572198442c871aa425bf8a77b6e&chksm=f50b8a0d1d8b22ed0619fc2683127852674b288e411624e666b7c8a10413b6e362f3d455e82b&scene=0&xtrack=1#rd",
+        "published": "2026-12-24",
+        "type": "WeChat article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (medium; A7.4/B22.1/C11/D60/E35.3/F0)",
+      "route_ruling": "override to A (operator triage: article supplies an actionable playbook/tutorial, not a single narrative; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "美国（得州）员工投诉性骚扰后的 HR 应对 SOP：当天止损与禁止报复、调查留痕与加班费豁免复核、按证据处置与 EOR 责任升级（单源，须律师复核）。",
+      "package_dir": "distilled-skills/us-harassment-complaint-hr-sop",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 8,
+        "claims": 20,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 31.9,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode/muse-ember-1.1-free blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T11:46:04.121+08:00"
+    },
+    {
+      "slug": "uk-unfair-dismissal-6m-playbook",
+      "idx": "wx-b187-04",
+      "source": {
+        "title": "英国不公平解雇门槛从2年降到6个月，建议试用期第3个月就谈表现",
+        "author": "（剪藏未记录作者）",
+        "url": "https://mp.weixin.qq.com/s?__biz=MzcwNjM3NzgwOQ==&mid=2247483986&idx=1&sn=f01c95732d36c27def30a12a00012403&chksm=f54a63d723ca303cc4ec5b564bcbe5807405944aa303838e36e472612683fb4511496e5e0b5d&scene=126&sessionid=1798079374",
+        "published": "2026-12-24",
+        "type": "WeChat article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (high; A0/B9/C7.4/D60/E28/F0)",
+      "route_ruling": "override to A (operator triage: article supplies an actionable playbook/tutorial, not a single narrative; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "英国 2027 不公平解雇门槛降至 6 个月的 HR 应对手册：盘点暴露、试用期第 3 个月谈表现、固定期限/和解协议/EOR 风险与律师复核。",
+      "package_dir": "distilled-skills/uk-unfair-dismissal-6m-playbook",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 10,
+        "claims": 20,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 15.1,
+        "win_loss_tie": [
+          3,
+          2,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode/muse-ember-1.1-free blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T11:46:04.121+08:00"
+    },
+    {
+      "slug": "thailand-nonb-workpermit-hr-playbook",
+      "idx": "wx-b188-03",
+      "source": {
+        "title": "泰国取消60天免签后，商务签和工作签到底边界在哪？",
+        "author": "（剪藏未记录作者）",
+        "url": "https://mp.weixin.qq.com/s?__biz=MzcwNjM3NzgwOQ==&mid=2247484022&idx=1&sn=8b95c61cb745f0342cdbc5ae9db3de14&chksm=f5cb57a6cd70c22a3fca53266cdfc1a7b7973bf312f96a242ca0557fe9b4138727452372e71a&scene=0&xtrack=1#rd",
+        "published": "2026-12-25",
+        "type": "WeChat article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "D (high; A4.8/B26.5/C1.8/D60/E18/F0)",
+      "route_ruling": "override to A (operator triage: article supplies an actionable playbook/tutorial, not a single narrative; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 4,
+      "one_liner": "泰国取消 60 天免签后的派工合规手册：按实际工作区分 Non-B 商务/就业与 Work Permit、出发前核验文件、变更与违规异常升级（单源，须律师复核）。",
+      "package_dir": "distilled-skills/thailand-nonb-workpermit-hr-playbook",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 9,
+        "claims": 19,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 85,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 60,
+        "blind_relative_gain": 69.6,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode/muse-ember-1.1-free blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T11:46:04.121+08:00"
+    },
+    {
+      "slug": "build-agent-harness-tutorial",
+      "idx": "wx-b189-05",
+      "source": {
+        "title": "从0到1手搓一个 Agent Harness",
+        "author": "xiangxxia",
+        "url": "https://mp.weixin.qq.com/s?__biz=MjM5ODYwMjI2MA==&mid=2649812348&idx=1&sn=777283e18e45bce159d330ea0e69e891&chksm=bf41b0ba2e37d5c06dd12667e30199994f8126b7b717475f7e33448a4cbca5517343da63e03d&scene=0&xtrack=1#rd",
+        "published": "2026-12-24",
+        "type": "WeChat article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "B (high; A30.3/B90/C50/D60/E38/F17.5)",
+      "route_ruling": "override to A (operator triage: article supplies an actionable playbook/tutorial, not a single narrative; stage-based skill built & A/B passed as A)",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "从 0 到 1 手搓 Agent Harness 的 3 阶段指导：最小对话与流式中断、工具调用闭环与 JSONL 会话恢复、工具注册/审批/上下文压缩/MCP/子代理扩展（单源教程，需自测）。",
+      "package_dir": "distilled-skills/build-agent-harness-tutorial",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 22,
+        "claims": 22,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 58.1,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "ollama/qwen2.5:14b blind comparator (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T11:46:04.121+08:00"
     }
   ],
   "supported_source_types": [
