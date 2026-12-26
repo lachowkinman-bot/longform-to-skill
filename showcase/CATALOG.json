@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-26T04:10:00.000Z",
+  "generated_at": "2026-12-26T04:37:05.028Z",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -1160,6 +1160,299 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-26T03:54:18.331Z"
+    },
+    {
+      "slug": "dual-lipsync-mv-pipeline",
+      "idx": "315",
+      "source": {
+        "title": "一张图 + 一首歌，双人对口型 H3模型的 MV 创作方法论",
+        "author": "[[@LoveUolanda]]",
+        "url": "https://x.com/LoveUolanda/status/2120076944025030684",
+        "published": "2026-11-10",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "一张定妆图加一首歌生成双人对口型 MV 的完整方法论，含仓库、字段规范与验收清单。",
+      "package_dir": "distilled-skills/dual-lipsync-mv-pipeline",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md",
+        "references/stage-4.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 16,
+        "win_loss_tie": [
+          3,
+          2,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:37:04.987Z"
+    },
+    {
+      "slug": "software-factory-seven-layers",
+      "idx": "462",
+      "source": {
+        "title": "3D战斗沙盘复盘，Agent 不听话，软件工厂怎么优化？",
+        "author": "[[@CopperForgeAI]]",
+        "url": "https://x.com/CopperForgeAI/status/2130515974742999446",
+        "published": "2026-12-09",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "软件工厂七层模型：代码库形态、静态分析、测试与运行时验证、反馈闭环，附多团队实践对照",
+      "package_dir": "distilled-skills/software-factory-seven-layers",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 8,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 42.6,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:37:04.990Z"
+    },
+    {
+      "slug": "minimal-bash-agent-harness",
+      "idx": "9013",
+      "source": {
+        "title": "2026硅谷AIE大会：DeepMind 工程师把 agent 删到只剩 Bash，350 多个任务分数差不到 6 分、成本近乎减半",
+        "author": "[[@FinanceYF5]]",
+        "url": "https://x.com/FinanceYF5/status/2121777669721543038",
+        "published": "2026-11-15",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "B",
+      "reuse_value": 5,
+      "one_liner": "DeepMind工程师把agent删到只剩Bash，350+任务分数差不到6分、成本近乎减半",
+      "package_dir": "distilled-skills/minimal-bash-agent-harness",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 9,
+        "claims": 14,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 40,
+        "pass_rate_delta": 60,
+        "blind_relative_gain": 20.3,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 80,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:37:04.991Z"
+    },
+    {
+      "slug": "fde-sales-sop",
+      "idx": "92",
+      "source": {
+        "title": "这套成交SOP，帮我签单了7位数：FDE成交复盘（含商单拆解）",
+        "author": "[[@krikwangcy]]",
+        "url": "https://x.com/krikwangcy/status/2113453614148514275",
+        "published": "2026-10-23",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "五次沟通从需求判断、方案验证、预算摸底到合同条款的FDE成交SOP。",
+      "package_dir": "distilled-skills/fde-sales-sop",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 40,
+        "pass_rate_delta": 60,
+        "blind_relative_gain": 32.9,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:37:04.992Z"
+    },
+    {
+      "slug": "llm-ontology-builder",
+      "idx": "9066",
+      "source": {
+        "title": "用 LLM 构建Ontology：当前五种方法流派全解析",
+        "author": "[[@jingwangtalk]]",
+        "url": "https://x.com/jingwangtalk/status/2057839177216201182",
+        "published": "2026-05-22",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "default A",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "全解析用 LLM 构建 Ontology 的五种方法流派，含横向对比、选型决策框架与五条工程教训。",
+      "package_dir": "distilled-skills/llm-ontology-builder",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 12,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 80,
+        "baseline_pass_rate": 35,
+        "pass_rate_delta": 45,
+        "blind_relative_gain": 47.7,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T04:37:04.993Z"
     }
   ],
   "supported_source_types": [
