@@ -1,11 +1,11 @@
 # 输出作品展示（Showcase）· longform-to-skill
 
-> 本目录收录由 **longform-to-skill v1.4.7** 端到端产出的 **15 个可复用 Agent Skill**（首批 5 + 下一波 5 + 微信长文 5）（蒸馏自 X 长篇推文与微信公众号长文），全部通过 `lint-skill` / `ground-check` / `license-scan` 三道确定性闸门与 A/B 双盲实测。
+> 本目录收录由 **longform-to-skill v1.4.7** 端到端产出的 **20 个可复用 Agent Skill**（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5）（蒸馏自 X 长篇推文与微信公众号长文），全部通过 `lint-skill` / `ground-check` / `license-scan` 三道确定性闸门与 A/B 双盲实测。
 
 ## 这是什么 / 能做什么
 
 - **根技能 `longform-to-skill` 是蒸馏器**：把用户的任意长文资料——**书籍、文章、论文、SOP、课程讲稿、报告合集、故事等**（支持 `EPUB / DOCX / ODT / PDF / HTML / XHTML / Markdown / TXT`，单文件或目录批量）——编译成「分阶段行动指导」的 **可复用工作流技能**（路由 + 阶段手册/检查清单 + 输出契约 + 可核对完成标志 + 反模式禁忌），不是摘要。
-- **本目录的 15 个作品（首批 5 + 下一波 5 + 微信长文 5）是端到端样例与作品集**：展示同一流水线从不同题材长文得到的可复用工作流长什么样，每个都带可复核的 provenance、闸门日志与 A/B 证据（见 [`CATALOG.json`](CATALOG.json) 与 [`VERIFICATION.md`](VERIFICATION.md)）。
+- **本目录的 20 个作品（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5）是端到端样例与作品集**：展示同一流水线从不同题材长文得到的可复用工作流长什么样，每个都带可复核的 provenance、闸门日志与 A/B 证据（见 [`CATALOG.json`](CATALOG.json) 与 [`VERIFICATION.md`](VERIFICATION.md)）。
 
 ### 把「你的资料」蒸馏为可复用工作流
 
@@ -40,6 +40,11 @@ node scripts/pipeline.mjs verify _work/skill/my-workflow-skill --manifest _work/
 | 13 | [`uk-unfair-dismissal-6m-playbook`](distilled-skills/uk-unfair-dismissal-6m-playbook/SKILL.md) | 英国不公平解雇门槛从2年降到6个月，建议试用期第3个月就谈表现 — 微信公众号（剪藏未记录作者，2026-12-24） | A（人工裁定） | 英国 2027 不公平解雇门槛降至 6 个月的 HR 应对手册：盘点暴露、试用期第 3 个月谈表现、固定期限/和解协议/EOR 风险与律师复核。 | lint/ground/license=0/0/0 exit 0 | 15.1%（100>25%，Δ+75pp，触发 100%/误触发 0%） |
 | 14 | [`thailand-nonb-workpermit-hr-playbook`](distilled-skills/thailand-nonb-workpermit-hr-playbook/SKILL.md) | 泰国取消60天免签后，商务签和工作签到底边界在哪？ — 微信公众号（剪藏未记录作者，2026-12-25） | A（人工裁定） | 泰国取消 60 天免签后的派工合规手册：按实际工作区分 Non-B 商务/就业与 Work Permit、出发前核验文件、变更与违规异常升级。 | lint/ground/license=0/0/0 exit 0 | 69.6%（85>25%，Δ+60pp，触发 100%/误触发 0%） |
 | 15 | [`build-agent-harness-tutorial`](distilled-skills/build-agent-harness-tutorial/SKILL.md) | 从0到1手搓一个 Agent Harness — xiangxxia，微信公众号（2026-12-24） | A（人工裁定） | 从 0 到 1 手搓 Agent Harness 的 3 阶段指导：最小对话与流式中断、工具调用闭环与 JSONL 会话恢复、工具注册/审批/上下文压缩/MCP/子代理扩展。 | lint/ground/license=0/0/0 exit 0 | 58.1%（100>25%，Δ+75pp，触发 100%/误触发 0%） |
+| 16 | [`codex-collage-broll-pipeline`](distilled-skills/codex-collage-broll-pipeline/SKILL.md) | 巧用 Codex image2.6，0 成本 AI 视频生成：从隐喻到成片的全流程 — [[@gbroai]]（https://x.com/gbroai/status/2118589683819262346） | A | 用 Codex+image2.6 做半调纸拼贴 B-roll：定隐喻、出静帧自检、生成循环 GIF、ffmpeg 转 MP4，全程不接视频模型。 | lint/ground/license=0/0/0 exit 0 | 15.3%（100%>35%，Δ+65pp，触发 100%/误触发 0%） |
+| 17 | [`whitebox-shot-lock`](distilled-skills/whitebox-shot-lock/SKILL.md) | AI 视频零基础教程：告别抽盲盒，用白模把镜头锁死再复刻大片 — [[@xiaomovps]]（https://x.com/xiaomovps/status/2130473203365757112） | A | 用 Blender 白模锁死运镜再复刻大片：拆镜头、搭白模、定长相、低清试错、四模型出片 | lint/ground/license=0/0/0 exit 0 | 22.1%（100%>25%，Δ+75pp，触发 100%/误触发 0%） |
+| 18 | [`cloudflare-backend-guardrails`](distilled-skills/cloudflare-backend-guardrails/SKILL.md) | 出单数据库一天连崩两次：Cloudflare 全家桶排坑实录（50 万行压到 11 行 + 10 条 Agent 防崩铁律） — [[@qianshuixia2026]]（https://x.com/qianshuixia2026/status/2130313260029423617） | A | Cloudflare全家桶生产排坑：D1连崩、10ms/128MB硬限、重活下沉与10条Agent防崩铁律。 | lint/ground/license=0/0/0 exit 0 | 23.2%（50%>45%，Δ+5pp，触发 100%/误触发 0%） |
+| 19 | [`character-asset-card-pipeline`](distilled-skills/character-asset-card-pipeline/SKILL.md) | 给 AI 生图加上确定性：4 张资产卡锁死人脸、穿搭、身高体型与动作 — [[@vastxie]]（https://x.com/vastxie/status/2130306833642557548） | A | 用四张资产卡（人脸/服装/身材白模/姿态白模）锁定 AI 生图角色一致性，含提示词与合图实测。 | lint/ground/license=0/0/0 exit 0 | 54.8%（100%>25%，Δ+75pp，触发 100%/误触发 0%） |
+| 20 | [`notebooklm-comic-prompts`](distilled-skills/notebooklm-comic-prompts/SKILL.md) | 诺诺 on X: \"NotebookLM 新版漫画：核心操作、可控提示词与知识库实战手册\" — X 作者（https://x.com/shenghouxuyao/status/2130994844554416376） | A | NotebookLM新版漫画操作与4套可控提示词模板，含3篇实测15张成品 | lint/ground/license=0/0/0 exit 0 | 18.9%（50%>25%，Δ+25pp，触发 100%/误触发 0%） |
 
 ### 每个作品的复用方式
 
@@ -47,6 +52,7 @@ node scripts/pipeline.mjs verify _work/skill/my-workflow-skill --manifest _work/
 - 四个 A 类技能（`literature-review-writer`、`ai-work-handoff`、`agent-clean-code-gate`；以及带 `references/stage-*.md` 的分阶段工作流）先分诊再只给当前阶段动作；D 类（`agent-skill-audit`、`bot-task-continuity-five-layers`）以检查清单 + 固定输出契约交付。
 - 下一波 5 个（`xhs-skill-suite`、`auto-ai-coding-workflow`、`creator-topic-pipeline`、`ai-manju-production`、`punk-xhs-cards`）均为 A 类分阶段技能（`references/stage-0..2.md`）：每次回复先问 3 个诊断问题，再只给当前阶段动作与可观察的完成标志。
 - 微信长文 5 个（`mexico-46h-workweek-hr-playbook`、`us-harassment-complaint-hr-sop`、`uk-unfair-dismissal-6m-playbook`、`thailand-nonb-workpermit-hr-playbook`、`build-agent-harness-tutorial`）同样为 A 类分阶段技能（`references/stage-0..2.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时的退路。其中四个 HR/用工合规手册属单源公开解读，行动前须向当地律师复核；Agent Harness 教程的代码需自行实测并补权限、安全与生产治理。
+- X 长文 batch3 5 个（`codex-collage-broll-pipeline`、`whitebox-shot-lock`、`cloudflare-backend-guardrails`、`character-asset-card-pipeline`、`notebooklm-comic-prompts`）同样为 A 类分阶段技能（`references/stage-0..3.md`）：先问 3 个诊断问题，再只给当前阶段动作、可观察完成标志与卡住时退路；与已发布 10 个及本机 625 个已安装 Skill 经去重门槛复核后选入（见 CATALOG 批注）。
 - 受版权保护的原文：`grounding.json` **不在**本仓库/技能包内分发（只在来源工作目录用于 `ground-check`）；所有技能内容为原文结构与规则的重写，不含原帖全文。
 
 ## 目录结构
@@ -72,17 +78,23 @@ showcase/
     uk-unfair-dismissal-6m-playbook/         # A 类（3 阶段）微信长文（batch3）
     thailand-nonb-workpermit-hr-playbook/    # A 类（3 阶段）微信长文（batch3）
     build-agent-harness-tutorial/            # A 类（3 阶段）微信长文（batch3）
+    codex-collage-broll-pipeline/      # A 类（4 阶段）X 长文（batch3）
+    whitebox-shot-lock/                # A 类（3 阶段）X 长文（batch3）
+    cloudflare-backend-guardrails/     # A 类（3 阶段）X 长文（batch3）
+    character-asset-card-pipeline/     # A 类（3 阶段）X 长文（batch3）
+    notebooklm-comic-prompts/          # A 类（4 阶段）X 长文（batch3）
 ```
 
 ## 来源、版权与署名要求
 
-- **来源文章**：15 个作品蒸馏自 X 长篇推文与微信公众号长文，版权归原作者所有，保留所有权利；来源标题/作者/链接见上表与 `CATALOG.json`。原文不随本仓库分发，作品按 `reference_only` 处理，不构成对原文的复制或商用许可。
+- **来源文章**：20 个作品蒸馏自 X 长篇推文与微信公众号长文，版权归原作者所有，保留所有权利；来源标题/作者/链接见上表与 `CATALOG.json`。原文不随本仓库分发，作品按 `reference_only` 处理，不构成对原文的复制或商用许可。
 - **本流水线与上游**：`longform-to-skill` v1.4.7 依 **Apache License 2.0** 授权（仓库 `LICENSE` 与 `NOTICE`）。依据 NOTICE，**非作者本人（含公司/组织/个人）将本作品、其修改或衍生作品用于商业用途，或分发这些蒸馏作品时，必须明显注明作者出处于产品界面/服务说明/随附文档（`Based on longform-to-skill by lachowkinman-bot (https://github.com/lachowkinman-bot/longform-to-skill)`）并保留 NOTICE 全文。**
 - 每个作品包内 `NOTICE.md` 均包含：来源文章署名/版权声明 + 上游 `longform-to-skill` 完整 NOTICE；分发时请保留。
 - 受版权原文的 `grounding.json` / `source.txt` / `distill-pack.md` 不随作品分发（避免把原文词条打包进技能）；复核时在本地工作目录用 `ground-check` 对照即可。
 
 ## 验证与证据
 
-- 三道闸门：15/15 全部 `lint exit 0`（0 error / 0 warning）、`ground-check exit 0`（161 spans / 267 claims 词法命中：首批 56/87 + 下一波 44/79 + 微信长文 61/101）、`license-scan exit 0`（逐字重合 **0.0%** ≤ 5% 阈值）。
-- A/B 实测（协议门槛：断言 Δpass>0、盲评相对增益 ≥15%、触发召回 ≥80%、误触发 =0）：15/15 达标；A/B 为双组隔离作答 + 独立上下文盲评比较器（非人工）：前两批使用 `deepseek/deepseek-flash`，微信长文四个 HR/合规作品用 `opencode/muse-ember-1.1-free` 盲评，`build-agent-harness-tutorial` 用本地 `ollama/qwen2.5:14b` 作答与盲评。前两批中首批 108 经 4 轮迭代后达标；下一波 282（2 轮）/115（3 轮）/205（2 轮）迭代后达标，155、283 首轮达标；微信长文 4 个首轮达标，`build-agent-harness-tutorial` 在补入流式解析与工具系统实现要点后重跑达标（增益 5% → 58.1%）。
+- 三道闸门：20/20 全部 `lint exit 0`（0 error / 0 warning）、`ground-check exit 0`（197 spans / 347 claims 词法命中：首批 56/87 + 下一波 44/79 + 微信长文 61/101 + X 长文 batch3 36/80）、`license-scan exit 0`（逐字重合 **0.0%** ≤ 5% 阈值）。
+- A/B 实测（协议门槛：断言 Δpass>0、盲评相对增益 ≥15%、触发召回 ≥80%、误触发 =0）：20/20 达标；A/B 为双组隔离作答 + 独立上下文盲评比较器（非人工）：前两批使用 `deepseek/deepseek-flash`，微信长文四个 HR/合规作品用 `opencode/muse-ember-1.1-free` 盲评，`build-agent-harness-tutorial` 用本地 `ollama/qwen2.5:14b` 作答与盲评。前两批中首批 108 经 4 轮迭代后达标；下一波 282（2 轮）/115（3 轮）/205（2 轮）迭代后达标，155、283 首轮达标；微信长文 4 个首轮达标，`build-agent-harness-tutorial` 在补入流式解析与工具系统实现要点后重跑达标（增益 5% → 58.1%）。
+- X 长文 batch3（2026-12-26，去重选入）：`codex-collage-broll-pipeline`（3 轮）/`whitebox-shot-lock`（8 轮）/`character-asset-card-pipeline`（2 轮）迭代达标，`cloudflare-backend-guardrails`、`notebooklm-comic-prompts` 首轮达标；填充与 A/B 用 Rune OpenCode CLI（opencode-go/deepseek-v4.1-flash）独立会话，协议与阈值不变。
 - 明细与复跑命令：[`VERIFICATION.md`](VERIFICATION.md)、[`CATALOG.json`](CATALOG.json)。

@@ -1,6 +1,6 @@
 {
   "schema": "longform-to-skill-showcase-catalog-v1",
-  "generated_at": "2026-12-26T11:46:04.121+08:00",
+  "generated_at": "2026-12-26T04:10:00.000Z",
   "upstream_version": "v1.4.7",
   "upstream_commit": "2363c7d",
   "outputs": [
@@ -868,6 +868,298 @@
       },
       "human_review": "approved_by_user",
       "published_at": "2026-12-26T11:46:04.121+08:00"
+    },
+    {
+      "slug": "codex-collage-broll-pipeline",
+      "idx": "144",
+      "source": {
+        "title": "巧用 Codex image2.6，0 成本 AI 视频生成：从隐喻到成片的全流程",
+        "author": "[[@gbroai]]",
+        "url": "https://x.com/gbroai/status/2118589683819262346",
+        "published": "2026-11-06",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "accept A (batch3 default) — batch3 去重后入选；步骤清晰的 Figure→B-roll 生产流水线，按 A 类分阶段技能蒸馏。",
+      "triage_type": "B",
+      "reuse_value": 5,
+      "one_liner": "用 Codex+image2.6 做半调纸拼贴 B-roll：定隐喻、出静帧自检、生成循环 GIF、ffmpeg 转 MP4，全程不接视频模型。",
+      "package_dir": "distilled-skills/codex-collage-broll-pipeline",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 7,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 35,
+        "pass_rate_delta": 65,
+        "blind_relative_gain": 15.3,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T03:54:18.330Z"
+    },
+    {
+      "slug": "whitebox-shot-lock",
+      "idx": "468",
+      "source": {
+        "title": "AI 视频零基础教程：告别抽盲盒，用白模把镜头锁死再复刻大片",
+        "author": "[[@xiaomovps]]",
+        "url": "https://x.com/xiaomovps/status/2130473203365757112",
+        "published": "2026-12-09",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "accept A (batch3 default) — batch3 去重后入选；Blender 白模锁镜头流程，按 A 类分阶段技能蒸馏。",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "用 Blender 白模锁死运镜再复刻大片：拆镜头、搭白模、定长相、低清试错、四模型出片",
+      "package_dir": "distilled-skills/whitebox-shot-lock",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 7,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 22.1,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T03:54:18.331Z"
+    },
+    {
+      "slug": "cloudflare-backend-guardrails",
+      "idx": "560",
+      "source": {
+        "title": "出单数据库一天连崩两次：Cloudflare 全家桶排坑实录（50 万行压到 11 行 + 10 条 Agent 防崩铁律）",
+        "author": "[[@qianshuixia2026]]",
+        "url": "https://x.com/qianshuixia2026/status/2130313260029423617",
+        "published": "2026-12-08",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "accept A (batch3 default) — batch3 去重后入选；Cloudflare 生产排坑 + 10 条 Agent 防崩铁律，按 A 类分阶段技能蒸馏。",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "Cloudflare全家桶生产排坑：D1连崩、10ms/128MB硬限、重活下沉与10条Agent防崩铁律。",
+      "package_dir": "distilled-skills/cloudflare-backend-guardrails",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 7,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 50,
+        "baseline_pass_rate": 45,
+        "pass_rate_delta": 5,
+        "blind_relative_gain": 23.2,
+        "win_loss_tie": [
+          4,
+          1,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T03:54:18.331Z"
+    },
+    {
+      "slug": "character-asset-card-pipeline",
+      "idx": "614",
+      "source": {
+        "title": "给 AI 生图加上确定性：4 张资产卡锁死人脸、穿搭、身高体型与动作",
+        "author": "[[@vastxie]]",
+        "url": "https://x.com/vastxie/status/2130306833642557548",
+        "published": "2026-12-08",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "accept A (batch3 default) — batch3 去重后入选；四张角色资产卡一致性流程，按 A 类分阶段技能蒸馏。",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "用四张资产卡（人脸/服装/身材白模/姿态白模）锁定 AI 生图角色一致性，含提示词与合图实测。",
+      "package_dir": "distilled-skills/character-asset-card-pipeline",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 7,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 100,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 75,
+        "blind_relative_gain": 54.8,
+        "win_loss_tie": [
+          5,
+          0,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T03:54:18.331Z"
+    },
+    {
+      "slug": "notebooklm-comic-prompts",
+      "idx": "626",
+      "source": {
+        "title": "诺诺 on X: \\\"NotebookLM 新版漫画：核心操作、可控提示词与知识库实战手册\\\"",
+        "author": "",
+        "url": "https://x.com/shenghouxuyao/status/2130994844554416376",
+        "published": "2026-12-10",
+        "type": "X longform article (Markdown clipping)"
+      },
+      "route": "A",
+      "route_vendor": "n/a",
+      "route_ruling": "accept A (batch3 default) — batch3 去重后入选；NotebookLM 漫画操作与提示词模板，按 A 类分阶段技能蒸馏。",
+      "triage_type": "A",
+      "reuse_value": 5,
+      "one_liner": "NotebookLM新版漫画操作与4套可控提示词模板，含3篇实测15张成品",
+      "package_dir": "distilled-skills/notebooklm-comic-prompts",
+      "files": [
+        "NOTICE.md",
+        "SKILL.md",
+        "references/stage-0.md",
+        "references/stage-1.md",
+        "references/stage-2.md",
+        "references/stage-3.md"
+      ],
+      "gates": {
+        "lint": 0,
+        "ground-check": 0,
+        "license-scan": 0
+      },
+      "gates_all_pass": true,
+      "grounding": {
+        "spans": 8,
+        "claims": 16,
+        "distributed": false
+      },
+      "ab": {
+        "with_skill_pass_rate": 50,
+        "baseline_pass_rate": 25,
+        "pass_rate_delta": 25,
+        "blind_relative_gain": 18.9,
+        "win_loss_tie": [
+          3,
+          2,
+          0
+        ],
+        "trigger_recall": 100,
+        "false_trigger": 0,
+        "comparator": "opencode-go/deepseek-v4.1-flash blind comparator via Rune opencode-cli v2 (fresh context per pair; blind_pairs_public only)"
+      },
+      "license": {
+        "allowed_use": "reference_only",
+        "source_license_status": "copyrighted",
+        "notice": "NOTICE.md",
+        "grounding_distributed": false
+      },
+      "human_review": "approved_by_user",
+      "published_at": "2026-12-26T03:54:18.331Z"
     }
   ],
   "supported_source_types": [

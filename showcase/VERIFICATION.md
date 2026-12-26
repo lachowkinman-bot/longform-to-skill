@@ -1,8 +1,8 @@
 # Showcase 验证记录（VERIFICATION）
 
-> 生成时间：2026-12-18T19:13:58+08:00；2026-12-26 增补微信长文 5 个；流水线：`longform-to-skill` v1.4.7（commit `2363c7d`）；全部为确定性脚本可复跑；LLM 步骤仅用于填充与 A/B。
+> 生成时间：2026-12-18T19:13:58+08:00；2026-12-26 增补微信长文 5 个 + X 长文 batch3 5 个；流水线：`longform-to-skill` v1.4.7（commit `2363c7d`）；全部为确定性脚本可复跑；LLM 步骤仅用于填充与 A/B。
 
-## 1. 十五个输出作品：三道确定性闸门（首批 5 + 下一波 5 + 微信长文 5）
+## 1. 二十个输出作品：三道确定性闸门（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5）
 
 | Skill | lint | ground-check | license-scan（逐字重合） | grounding |
 |---|---|---|---|---|
@@ -21,10 +21,15 @@
 | `uk-unfair-dismissal-6m-playbook` | exit 0（0 error/0 warn） | exit 0（10 spans / 20 claims，词法命中） | exit 0（0.0% ≤ 5%） | 10 spans / 20 claims，**不随包分发** |
 | `thailand-nonb-workpermit-hr-playbook` | exit 0（0 error/0 warn） | exit 0（9 spans / 19 claims，词法命中） | exit 0（0.0% ≤ 5%） | 9 spans / 19 claims，**不随包分发** |
 | `build-agent-harness-tutorial` | exit 0（0 error/0 warn） | exit 0（22 spans / 22 claims，词法命中） | exit 0（0.0% ≤ 5%） | 22 spans / 22 claims，**不随包分发** |
+| `codex-collage-broll-pipeline` | exit 0（0 error/0 warn） | exit 0（7 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 7 spans / 16 claims，**不随包分发** |
+| `whitebox-shot-lock` | exit 0（0 error/0 warn） | exit 0（7 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 7 spans / 16 claims，**不随包分发** |
+| `cloudflare-backend-guardrails` | exit 0（0 error/0 warn） | exit 0（7 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 7 spans / 16 claims，**不随包分发** |
+| `character-asset-card-pipeline` | exit 0（0 error/0 warn） | exit 0（7 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 7 spans / 16 claims，**不随包分发** |
+| `notebooklm-comic-prompts` | exit 0（0 error/0 warn） | exit 0（8 spans / 16 claims，词法命中） | exit 0（0.0% ≤ 5%） | 8 spans / 16 claims，**不随包分发** |
 
 闸门说明：`lint-skill.mjs`（结构/frontmatter/死文件；包内无 `evals/`、无 README 等禁用文件）；`ground-check.mjs --manifest`（断言 span 完整落在单个 chunk 内，且至少一个 term 逐字出现在对应 source 行区间）；`license-scan.mjs`（产物与原文逐字重合 ≤ 5%，实测 0.0%）。合计 161 spans / 267 claims。
 
-## 2. 十五个输出作品：A/B 实测（首批 5 + 下一波 5 + 微信长文 5）（协议门槛见 `references/ab-eval-protocol.md`）
+## 2. 二十个输出作品：A/B 实测（首批 5 + 下一波 5 + 微信长文 5 + X 长文 batch3 5）（协议门槛见 `references/ab-eval-protocol.md`）
 
 | Skill | 断言 with > baseline | 盲评相对增益 | 胜/负/平 | 正向触发召回 | 误触发 | 门槛 |
 |---|---|---|---|---|---|---|
@@ -43,16 +48,22 @@
 | `uk-unfair-dismissal-6m-playbook` | 100% > 25%（Δ +75 pp） | 15.1% | 3/2/0 | 100% | 0% | PASS |
 | `thailand-nonb-workpermit-hr-playbook` | 85% > 25%（Δ +60 pp） | 69.6% | 5/0/0 | 100% | 0% | PASS |
 | `build-agent-harness-tutorial` | 100% > 25%（Δ +75 pp） | 58.1% | 5/0/0 | 100% | 0% | PASS |
+| `codex-collage-broll-pipeline` | 100% > 35%（Δ +65 pp） | 15.3% | 4/1/0 | 100% | 0% | PASS |
+| `whitebox-shot-lock` | 100% > 25%（Δ +75 pp） | 22.1% | 4/1/0 | 100% | 0% | PASS |
+| `cloudflare-backend-guardrails` | 50% > 45%（Δ +5 pp） | 23.2% | 4/1/0 | 100% | 0% | PASS |
+| `character-asset-card-pipeline` | 100% > 25%（Δ +75 pp） | 54.8% | 5/0/0 | 100% | 0% | PASS |
+| `notebooklm-comic-prompts` | 50% > 25%（Δ +25 pp） | 18.9% | 3/2/0 | 100% | 0% | PASS |
 
 - 隔离：每道题/每组/每条触发/每位比较器调用均为独立无状态请求；with_skill 组挂载技能全文，baseline 组只给通用助手提示、不给任何技能文本或暗示；盲评比较器仅读取无来源标签的 A/B 文本（无 hidden 映射）。
-- 比较器：前两批为 `deepseek/deepseek-flash`（LLM，非人类评审）；微信长文 4 个 HR/合规作品用 `opencode/muse-ember-1.1-free`、`build-agent-harness-tutorial` 用本地 `ollama/qwen2.5:14b` 作答与盲评（LLM，非人类评审）。触发查询均为 5 正 + 5 近似干扰；表格中「误触发」要求为 0%。
+- 比较器：前两批为 `deepseek/deepseek-flash`（LLM，非人类评审）；微信长文 4 个 HR/合规作品用 `opencode/muse-ember-1.1-free`、`build-agent-harness-tutorial` 用本地 `ollama/qwen2.5:14b` 作答与盲评（LLM，非人类评审）。触发查询均为 5 正 + 5 近似干扰；表格中「误触发」要求为 0%。；X 长文 batch3 5 个用 `opencode-go/deepseek-v4.1-flash`（Rune OpenCode CLI 独立会话）作答与盲评。
 - 迭代记录：`bot-task-continuity-five-layers` 首轮因输出契约缺少「先问后给」导致盲评增益仅 2.6%，随后按协议先修题面泄词、再单点改输出契约为「先问三题→位置→检查项→立刻动作」，第 4 轮达到 20.3%；其余 4 个首轮达标。
 - 下一波（batch2）迭代记录：`xhs-skill-suite`（282）首轮误触发 1 条（t10 边界），在 description 明确 S2 触发边界后第 2 轮达标；`auto-ai-coding-workflow`（115）首轮断言 50%/盲评 12.5%，补「先问 3 题→阶段判断/现在先别做→输出契约」与反模式后第 2 轮断言 100% 但盲评 11.8%，再补反模式禁忌与阶段术语后第 3 轮盲评 22.4% 达标；`ai-manju-production`（205）首轮断言 40%/盲评 0%，补强制先问后给+阶段术语后第 2 轮达标（95%/16.7%）；`creator-topic-pipeline`（155）、`punk-xhs-cards`（283，lint 反馈 2 次尝试过填充）首轮 A/B 达标。所有迭代均归档在该技能 `ab/iterN/`（如存在），spec 保持不变。
 - 微信长文（batch3）迭代记录：`mexico-46h-workweek-hr-playbook`、`us-harassment-complaint-hr-sop`、`uk-unfair-dismissal-6m-playbook`、`thailand-nonb-workpermit-hr-playbook` 四个 HR/合规作品首轮达到全部门槛；`build-agent-harness-tutorial` 首轮断言 100% 但盲评相对增益仅 5%（工具系统与流式实现细节偏抽象），在 `references/stage-0.md` 与 `stage-2.md` 补入流式事件边界/SSE 缓冲/TextDecoder/AbortController 与插件容器、注册表、审批阀门、执行管线等实现要点后重跑，断言 100%、盲评相对增益 58.1% 达标。所有待复核边界已写入各技能 `SKILL.md` 的「范围/安全警告」。
+- X 长文（batch3）迭代记录（2026-12-26，去重选入）：`codex-collage-broll-pipeline`（144）首轮盲评 +6.6% → 第 2 轮结构题失分 → 第 3 轮加入「先问三问 + 直接交付产物」后达标（100%>35%，+15.3%）；`character-asset-card-pipeline`（614）首轮 +9.2% → 第 2 轮补三问与判据数字后达标（100%>25%，+54.8%）；`whitebox-shot-lock`（468）经 8 轮迭代达标（100%>25%，+22.1%）；`cloudflare-backend-guardrails`（560）与 `notebooklm-comic-prompts`（626）首轮达标。
 
 ## 3. 输入类型冒烟（`pipeline.mjs prepare`，0 LLM）
 
-目标：确认同一套根流水线可把「用户资料」各类长文蒸馏到「精华包 + 可填骨架」，再由填满 + 三闸门 + A/B 产出可复用工作流（本页 §1/§2 的 15 个作品为完整端到端证据）。
+目标：确认同一套根流水线可把「用户资料」各类长文蒸馏到「精华包 + 可填骨架」，再由填满 + 三闸门 + A/B 产出可复用工作流（本页 §1/§2 的 20 个作品为完整端到端证据）。
 
 | 类型 | 样例 | exit | 脚本路由建议 / 置信度 | 抽取 | 精华包字符 | 骨架 `SKILL.md` |
 |---|---|---|---|---|---|---|
